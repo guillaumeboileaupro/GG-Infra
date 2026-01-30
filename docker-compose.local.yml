@@ -41,12 +41,13 @@ services:
     container_name: ${COMPOSE_PROJECT_NAME:-personalcloud-user}_api
     user: root
     environment:
-      MONGO_URI: mongodb://${MONGO_INITDB_ROOT_USERNAME}:${MONGO_INITDB_ROOT_PASSWORD}@127.0.0.1:27018/${MONGO_DB}?authSource=admin
+      MONGO_URI: ${MONGO_URI:-mongodb://${MONGO_INITDB_ROOT_USERNAME}:${MONGO_INITDB_ROOT_PASSWORD}@127.0.0.1:27018/${MONGO_DB}?authSource=admin}
       PORT: "6000"
       JWT_SECRET: ${JWT_SECRET}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN}
       REFRESH_SECRET: ${REFRESH_SECRET}
       REFRESH_EXPIRES_IN: ${REFRESH_EXPIRES_IN}
+      CORS_ORIGIN: ${CORS_ORIGIN}
       REDIS_HOST: 127.0.0.1
       REDIS_PORT: "6380"
       STORAGE_BACKEND: localfs
