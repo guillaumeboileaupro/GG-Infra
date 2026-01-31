@@ -54,12 +54,14 @@ services:
     network_mode: "host"
     environment:
       MONGO_URI: ${MONGO_URI:-mongodb://${MONGO_INITDB_ROOT_USERNAME}:${MONGO_INITDB_ROOT_PASSWORD}@127.0.0.1:27018/${MONGO_DB}?authSource=admin}
+      MONGO_URL: ${MONGO_URL:-mongodb://${MONGO_INITDB_ROOT_USERNAME}:${MONGO_INITDB_ROOT_PASSWORD}@127.0.0.1:27018/${MONGO_DB}?authSource=admin}
       PORT: ${API_PORT_INTERNAL}
       JWT_SECRET: ${JWT_SECRET}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN}
       REFRESH_SECRET: ${REFRESH_SECRET}
       REFRESH_EXPIRES_IN: ${REFRESH_EXPIRES_IN}
       CORS_ORIGIN: ${CORS_ORIGIN}
+      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:4200}
       REDIS_HOST: 127.0.0.1
       REDIS_PORT: 6380
       STORAGE_BACKEND: localfs
@@ -78,7 +80,7 @@ services:
       - traefik.http.services.api.loadbalancer.server.port=${API_PORT_INTERNAL}
 
     healthcheck:
-      test: ["CMD-SHELL", "node -e \"require('net').connect(${API_PORT_INTERNAL},'127.0.0.1').on('connect',()=>process.exit(0)).on('error',()=>process.exit(1))\""]
+      test: ["CMD-SHELL", "node -e \"require('http').get('http://127.0.0.1:${API_PORT_INTERNAL}/health',res=>process.exit(res.statusCode===200?0:1)).on('error',()=>process.exit(1))\""]
       interval: 30s
       timeout: 5s
       retries: 3
