@@ -106,7 +106,7 @@ services:
       DOZZLE_LEVEL: info
       DOZZLE_TAILSIZE: 300
     ports:
-      - "8080:8080"
+      - "${DOZZLE_PORT:-8080}:8080"
     restart: unless-stopped
     networks:
       - local
