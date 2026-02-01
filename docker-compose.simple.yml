@@ -2,29 +2,39 @@ services:
   mongo:
     image: mongo:7
     container_name: ${COMPOSE_PROJECT_NAME:-personalcloud}_mongo
-    command: ["mongod", "--bind_ip", "0.0.0.0", "--port", "27019"]
+    command:
+    - mongod
+    - --bind_ip
+    - 0.0.0.0
+    - --port
+    - '27019'
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:-admin}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:-change_me}
       MONGO_INITDB_DATABASE: ${MONGO_DB:-personal_cloud}
     volumes:
-      - mongo_data:/data/db
+    - mongo_data:/data/db
     network_mode: host
-
   redis:
     image: redis:7-alpine
     container_name: ${COMPOSE_PROJECT_NAME:-personalcloud}_redis
-    command: ["redis-server", "--bind", "0.0.0.0", "--port", "6380", "--protected-mode", "no"]
+    command:
+    - redis-server
+    - --bind
+    - 0.0.0.0
+    - --port
+    - '6380'
+    - --protected-mode
+    - 'no'
     network_mode: host
-
   api:
     build:
       context: ..
       dockerfile: personal-cloud-api/Dockerfile
     container_name: ${COMPOSE_PROJECT_NAME:-personalcloud}_api
     depends_on:
-      - mongo
-      - redis
+    - mongo
+    - redis
     environment:
       MONGO_URI: mongodb://${MONGO_INITDB_ROOT_USERNAME:-admin}:${MONGO_INITDB_ROOT_PASSWORD:-change_me}@127.0.0.1:27019/${MONGO_DB:-personal_cloud}?authSource=admin
       PORT: ${API_PORT_INTERNAL:-3000}
@@ -38,8 +48,7 @@ services:
       LOCALFS_BASE_PATH: /data
     network_mode: host
     volumes:
-      - storage_data:/data
-
+    - storage_data:/data
 volumes:
-  mongo_data:
-  storage_data:
+  mongo_data: null
+  storage_data: null
