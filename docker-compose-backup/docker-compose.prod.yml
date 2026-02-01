@@ -1,0 +1,46 @@
+version: "3.9"
+
+services:
+  traefik:
+    command:
+      - --entrypoints.websecure.address=:443
+      - --certificatesresolvers.le.acme.email=${ACME_EMAIL}
+      - --certificatesresolvers.le.acme.storage=/letsencrypt/acme.json
+      - --certificatesresolvers.le.acme.httpchallenge.entrypoint=web
+    ports:
+      - "443:443"
+    volumes:
+      - ./traefik/acme:/letsencrypt
+    labels:
+      - traefik.http.routers.traefik.rule=Host(`traefik.${DOMAIN_BASE}`)
+      - traefik.http.routers.traefik.entrypoints=websecure
+      - traefik.http.routers.traefik.tls=true
+      - traefik.http.routers.traefik.tls.certresolver=le
+
+  api:
+    labels:
+      - traefik.http.routers.api.rule=Host(`api.${DOMAIN_BASE}`)
+      - traefik.http.routers.api.entrypoints=websecure
+      - traefik.http.routers.api.tls=true
+      - traefik.http.routers.api.tls.certresolver=le
+
+  front:
+    labels:
+      - traefik.http.routers.front.rule=Host(`app.${DOMAIN_BASE}`)
+      - traefik.http.routers.front.entrypoints=websecure
+      - traefik.http.routers.front.tls=true
+      - traefik.http.routers.front.tls.certresolver=le
+
+  dozzle:
+    labels:
+      - traefik.http.routers.dozzle.rule=Host(`logs.${DOMAIN_BASE}`)
+      - traefik.http.routers.dozzle.entrypoints=websecure
+      - traefik.http.routers.dozzle.tls=true
+      - traefik.http.routers.dozzle.tls.certresolver=le
+
+  mailu-webmail:
+    labels:
+      - traefik.http.routers.mail.rule=Host(`mail.${DOMAIN_BASE}`)
+      - traefik.http.routers.mail.entrypoints=websecure
+      - traefik.http.routers.mail.tls=true
+      - traefik.http.routers.mail.tls.certresolver=le

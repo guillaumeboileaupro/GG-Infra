@@ -1,0 +1,313 @@
+services:
+  traefik:
+    image: traefik:v3.0
+    container_name: ${COMPOSE_PROJECT_NAME:-personalcloud}_traefik
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --providers.file.directory=/etc/traefik/dynamic
+      - --providers.file.watch=true
+      - --entrypoints.web.address=:80
+      - --api.dashboard=true
+      - --api.insecure=true
+    ports:
+      - "${TRAEFIK_HTTP_PORT:-8088}:80"
+      - "${TRAEFIK_DASHBOARD_PORT:-8081}:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./traefik/dynamic:/etc/traefik/dynamic:ro
+    networks:
+      - traefik
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.traefik.rule=Host(`traefik.localhost`)
+      - traefik.http.routers.traefik.entrypoints=web
+      - traefik.http.routers.traefik.service=api@internal
+      - traefik.http.routers.traefik.middlewares=${TRAEFIK_DASHBOARD_MIDDLEWARE:-}
+
+  mongo:
+    image: mongo:7
+    container_name: ${COMPOSE_PROJECT_NAME:-personalcloud}_mongo
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+      MONGO_INITDB_DATABASE: ${MONGO_DB}
+    volumes:
+      - mongo_data:/data/db
+    #ports:
+    #  - "27019:27017"
+    networks:
+      - internal
+
+  redis:
+    image: redis:7-alpine
+    container_name: ${COMPOSE_PROJECT_NAME:-personalcloud}_redis
+    command: ["redis-server", "--bind", "0.0.0.0", "--protected-mode", "no"]
+    #ports:
+    #  - "6381:6379"
+    networks:
+      - internal
+
+  api:
+    build:
+      context: ..
+      dockerfile: personal-cloud-api/Dockerfile
+    container_name: ${COMPOSE_PROJECT_NAME:-personalcloud}_api
+    environment:
+      PORT: "3000"
+      MONGO_URI: mongodb://${MONGO_INITDB_ROOT_USERNAME}:${MONGO_INITDB_ROOT_PASSWORD}@mongo:27017/${MONGO_DB}?authSource=admin
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN}
+      REFRESH_SECRET: ${REFRESH_SECRET}
+      REFRESH_EXPIRES_IN: ${REFRESH_EXPIRES_IN}
+      CORS_ORIGIN: ${CORS_ORIGIN}
+      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:4200}
+      STORAGE_BACKEND: localfs
+      LOCALFS_BASE_PATH: /data
+    depends_on:
+      - mongo
+      - redis
+    restart: unless-stopped
+    volumes:
+      - storage_data:/data
+    networks:
+      - internal
+      - traefik
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME:-personalcloud}_traefik
+      - traefik.http.routers.api.rule=Host(`api.localhost`)
+      - traefik.http.routers.api.entrypoints=web
+      - traefik.http.services.api.loadbalancer.server.port=3000
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"require('http').get('http://127.0.0.1:3000/welcome/summary',res=>process.exit(res.statusCode===401?0:1)).on('error',()=>process.exit(1))\""]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  worker:
+    build:
+      context: ..
+      dockerfile: personal-cloud-api/Dockerfile
+    container_name: ${COMPOSE_PROJECT_NAME:-personalcloud}_worker
+    command: ["node", "dist/worker.js"]
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      LOCALFS_BASE_PATH: /data
+    depends_on:
+      - redis
+    restart: unless-stopped
+    volumes:
+      - storage_data:/data
+    networks:
+      - internal
+    healthcheck:
+      disable: true
+
+
+
+  dozzle:
+    image: amir20/dozzle:latest
+    container_name: ${COMPOSE_PROJECT_NAME:-personalcloud}_dozzle
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      DOZZLE_LEVEL: info
+      DOZZLE_TAILSIZE: 300
+    ports:
+      - "${DOZZLE_PORT:-8083}:8080"
+    restart: unless-stopped
+    networks:
+      - traefik
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.dozzle.rule=Host(`logs.localhost`)
+      - traefik.http.routers.dozzle.entrypoints=web
+      - traefik.http.services.dozzle.loadbalancer.server.port=8080
+
+  mailu-front:
+    image: ${MAILU_IMAGE_REGISTRY:-ghcr.io/mailu}/nginx:${MAILU_IMAGE_TAG:-2.0.1}
+    container_name: ${COMPOSE_PROJECT_NAME:-personalcloud}_mailu_front
+    environment:
+      DOMAIN: ${MAILU_DOMAIN}
+      HOSTNAMES: ${MAILU_HOSTNAMES}
+      POSTMASTER: ${MAILU_POSTMASTER}
+      SECRET_KEY: ${MAILU_SECRET_KEY}
+      TLS_FLAVOR: ${MAILU_TLS_FLAVOR}
+      SUBNET: ${MAILU_SUBNET}
+      WEBMAIL: roundcube
+      REDIS_ADDRESS: mailu-redis
+      INITIAL_ADMIN_ACCOUNT: ${MAILU_ADMIN_EMAIL}
+      INITIAL_ADMIN_PASSWORD: ${MAILU_ADMIN_PASSWORD}
+    ports:
+      - "${MAILU_SMTP_PORT:-25}:25"
+      - "${MAILU_SUBMISSION_PORT:-587}:587"
+      - "${MAILU_IMAP_PORT:-143}:143"
+      - "${MAILU_IMAPS_PORT:-993}:993"
+    depends_on:
+      - mailu-admin
+      - mailu-imap
+      - mailu-smtp
+      - mailu-redis
+    volumes:
+      - mail_data:/data
+      - mail_state:/state
+      - mail_logs:/logs
+    networks:
+      - mail
+
+  mailu-admin:
+    image: ${MAILU_IMAGE_REGISTRY:-ghcr.io/mailu}/admin:${MAILU_IMAGE_TAG:-2.0.1}
+    container_name: ${COMPOSE_PROJECT_NAME:-personalcloud}_mailu_admin
+    environment:
+      DOMAIN: ${MAILU_DOMAIN}
+      HOSTNAMES: ${MAILU_HOSTNAMES}
+      POSTMASTER: ${MAILU_POSTMASTER}
+      SECRET_KEY: ${MAILU_SECRET_KEY}
+      TLS_FLAVOR: ${MAILU_TLS_FLAVOR}
+      SUBNET: ${MAILU_SUBNET}
+      WEBMAIL: roundcube
+      REDIS_ADDRESS: mailu-redis
+      INITIAL_ADMIN_ACCOUNT: ${MAILU_ADMIN_EMAIL}
+      INITIAL_ADMIN_PASSWORD: ${MAILU_ADMIN_PASSWORD}
+    volumes:
+      - mail_data:/data
+      - mail_state:/state
+      - mail_logs:/logs
+    depends_on:
+      - mailu-redis
+    networks:
+      - mail
+
+  mailu-redis:
+    image: redis:7-alpine
+    container_name: ${COMPOSE_PROJECT_NAME:-personalcloud}_mailu_redis
+    networks:
+      - mail
+
+  mailu-imap:
+    image: ${MAILU_IMAGE_REGISTRY:-ghcr.io/mailu}/dovecot:${MAILU_IMAGE_TAG:-2.0.1}
+    container_name: ${COMPOSE_PROJECT_NAME:-personalcloud}_mailu_imap
+    environment:
+      DOMAIN: ${MAILU_DOMAIN}
+      HOSTNAMES: ${MAILU_HOSTNAMES}
+      POSTMASTER: ${MAILU_POSTMASTER}
+      SECRET_KEY: ${MAILU_SECRET_KEY}
+      TLS_FLAVOR: ${MAILU_TLS_FLAVOR}
+      SUBNET: ${MAILU_SUBNET}
+      WEBMAIL: roundcube
+      REDIS_ADDRESS: mailu-redis
+      INITIAL_ADMIN_ACCOUNT: ${MAILU_ADMIN_EMAIL}
+      INITIAL_ADMIN_PASSWORD: ${MAILU_ADMIN_PASSWORD}
+    volumes:
+      - mail_data:/data
+      - mail_state:/state
+      - mail_logs:/logs
+    depends_on:
+      - mailu-redis
+    networks:
+      - mail
+
+  mailu-smtp:
+    image: ${MAILU_IMAGE_REGISTRY:-ghcr.io/mailu}/postfix:${MAILU_IMAGE_TAG:-2.0.1}
+    container_name: ${COMPOSE_PROJECT_NAME:-personalcloud}_mailu_smtp
+    environment:
+      DOMAIN: ${MAILU_DOMAIN}
+      HOSTNAMES: ${MAILU_HOSTNAMES}
+      POSTMASTER: ${MAILU_POSTMASTER}
+      SECRET_KEY: ${MAILU_SECRET_KEY}
+      TLS_FLAVOR: ${MAILU_TLS_FLAVOR}
+      SUBNET: ${MAILU_SUBNET}
+      WEBMAIL: roundcube
+      REDIS_ADDRESS: mailu-redis
+      INITIAL_ADMIN_ACCOUNT: ${MAILU_ADMIN_EMAIL}
+      INITIAL_ADMIN_PASSWORD: ${MAILU_ADMIN_PASSWORD}
+    volumes:
+      - mail_data:/data
+      - mail_state:/state
+      - mail_logs:/logs
+    depends_on:
+      - mailu-redis
+    networks:
+      - mail
+
+  mailu-antispam:
+    image: ${MAILU_IMAGE_REGISTRY:-ghcr.io/mailu}/rspamd:${MAILU_IMAGE_TAG:-2.0.1}
+    container_name: ${COMPOSE_PROJECT_NAME:-personalcloud}_mailu_rspamd
+    environment:
+      DOMAIN: ${MAILU_DOMAIN}
+      HOSTNAMES: ${MAILU_HOSTNAMES}
+      POSTMASTER: ${MAILU_POSTMASTER}
+      SECRET_KEY: ${MAILU_SECRET_KEY}
+      TLS_FLAVOR: ${MAILU_TLS_FLAVOR}
+      SUBNET: ${MAILU_SUBNET}
+      WEBMAIL: roundcube
+      REDIS_ADDRESS: mailu-redis
+      INITIAL_ADMIN_ACCOUNT: ${MAILU_ADMIN_EMAIL}
+      INITIAL_ADMIN_PASSWORD: ${MAILU_ADMIN_PASSWORD}
+    volumes:
+      - mail_filter:/var/lib/rspamd
+    depends_on:
+      - mailu-redis
+    networks:
+      - mail
+
+  mailu-webmail:
+    image: ${MAILU_IMAGE_REGISTRY:-ghcr.io/mailu}/roundcube:${MAILU_ROUNDCUBE_TAG:-1.9}
+    container_name: ${COMPOSE_PROJECT_NAME:-personalcloud}_mailu_webmail
+    environment:
+      DOMAIN: ${MAILU_DOMAIN}
+      HOSTNAMES: ${MAILU_HOSTNAMES}
+      POSTMASTER: ${MAILU_POSTMASTER}
+      SECRET_KEY: ${MAILU_SECRET_KEY}
+      TLS_FLAVOR: ${MAILU_TLS_FLAVOR}
+      SUBNET: ${MAILU_SUBNET}
+      WEBMAIL: roundcube
+      REDIS_ADDRESS: mailu-redis
+      INITIAL_ADMIN_ACCOUNT: ${MAILU_ADMIN_EMAIL}
+      INITIAL_ADMIN_PASSWORD: ${MAILU_ADMIN_PASSWORD}
+    depends_on:
+      - mailu-imap
+      - mailu-smtp
+      - mailu-redis
+    networks:
+      - mail
+      - traefik
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.mail.rule=Host(`mail.localhost`)
+      - traefik.http.routers.mail.entrypoints=web
+      - traefik.http.services.mail.loadbalancer.server.port=80
+volumes:
+  mongo_data:
+    name: ${COMPOSE_PROJECT_NAME:-personalcloud}_mongo_data
+    external: true
+  storage_data:
+    name: ${COMPOSE_PROJECT_NAME:-personalcloud}_storage_data
+    external: true
+  mail_data:
+    name: ${COMPOSE_PROJECT_NAME:-personalcloud}_mail_data
+    external: true
+  mail_state:
+    name: ${COMPOSE_PROJECT_NAME:-personalcloud}_mail_state
+    external: true
+  mail_logs:
+    name: ${COMPOSE_PROJECT_NAME:-personalcloud}_mail_logs
+    external: true
+  mail_filter:
+    name: ${COMPOSE_PROJECT_NAME:-personalcloud}_mail_filter
+    external: true
+
+networks:
+  traefik:
+    name: ${COMPOSE_PROJECT_NAME:-personalcloud}_traefik
+  internal:
+    name: ${COMPOSE_PROJECT_NAME:-personalcloud}_internal
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.enable_icc: "true"
+  mail:
+    name: ${COMPOSE_PROJECT_NAME:-personalcloud}_mail

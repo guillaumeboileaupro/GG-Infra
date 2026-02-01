@@ -1,46 +1,55 @@
 name: personalcloud-local
-
 services:
   mongo:
     image: mongo:7
     hostname: mongo
     container_name: ${COMPOSE_PROJECT_NAME:-personalcloud-user}_mongo
-    command: ["mongod", "--bind_ip_all"]
+    command:
+    - mongod
+    - --bind_ip_all
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:-admin}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:-change_me}
       MONGO_INITDB_DATABASE: ${MONGO_DB:-personal_cloud}
     ports:
-      - "27018:27017"
+    - ${MONGO_HOST_PORT:-27021}:27017
     volumes:
-      - mongo_data:/data/db
+    - mongo_data:/data/db
     healthcheck:
-      test: ["CMD-SHELL", "mongosh --quiet --eval 'db.runCommand({ ping: 1 }).ok' || exit 1"]
+      test:
+      - CMD-SHELL
+      - 'mongosh --quiet --eval ''db.runCommand({ ping: 1 }).ok'' || exit 1'
       interval: 10s
       timeout: 5s
       retries: 10
     networks:
       local:
         aliases:
-          - mongo
-
+        - mongo
   redis:
     image: redis:7-alpine
     hostname: redis
     container_name: ${COMPOSE_PROJECT_NAME:-personalcloud-user}_redis
-    command: ["redis-server", "--bind", "0.0.0.0", "--protected-mode", "no"]
+    command:
+    - redis-server
+    - --bind
+    - 0.0.0.0
+    - --protected-mode
+    - 'no'
     ports:
-      - "6380:6379"
+    - ${REDIS_HOST_PORT:-6383}:6379
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test:
+      - CMD
+      - redis-cli
+      - ping
       interval: 10s
       timeout: 3s
       retries: 10
     networks:
       local:
         aliases:
-          - redis
-
+        - redis
   api:
     build:
       context: ..
@@ -48,73 +57,80 @@ services:
     container_name: ${COMPOSE_PROJECT_NAME:-personalcloud-user}_api
     user: root
     environment:
-      MONGO_URI: ${MONGO_URI:-mongodb://${MONGO_INITDB_ROOT_USERNAME:-admin}:${MONGO_INITDB_ROOT_PASSWORD:-change_me}@127.0.0.1:27018/${MONGO_DB:-personal_cloud}?authSource=admin}
-      PORT: "6000"
-      JWT_SECRET: ${JWT_SECRET}
-      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN}
-      REFRESH_SECRET: ${REFRESH_SECRET}
-      REFRESH_EXPIRES_IN: ${REFRESH_EXPIRES_IN}
+      MONGO_URI: mongodb://${MONGO_INITDB_ROOT_USERNAME:-admin}:${MONGO_INITDB_ROOT_PASSWORD:-change_me}@mongo:27017/${MONGO_DB:-personal_cloud}?authSource=admin
+      PORT: ${API_PORT_INTERNAL:-3000}
+      JWT_SECRET: ${JWT_SECRET:-dev_jwt_secret}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-15m}
+      REFRESH_SECRET: ${REFRESH_SECRET:-dev_refresh_secret}
+      REFRESH_EXPIRES_IN: ${REFRESH_EXPIRES_IN:-7d}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:4200}
-      REDIS_HOST: 127.0.0.1
-      REDIS_PORT: "6380"
+      REDIS_HOST: redis
+      REDIS_PORT: '6379'
       STORAGE_BACKEND: localfs
       LOCALFS_BASE_PATH: /data
-      SKIP_DOTENV: "1"
+      SKIP_DOTENV: '1'
+      MONGO_URL: mongodb://${MONGO_INITDB_ROOT_USERNAME:-admin}:${MONGO_INITDB_ROOT_PASSWORD:-change_me}@mongo:27017/${MONGO_DB:-personal_cloud}?authSource=admin
     depends_on:
       mongo:
         condition: service_healthy
       redis:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "node -e \"require('net').connect(6000,'127.0.0.1').on('connect',()=>process.exit(0)).on('error',()=>process.exit(1))\""]
+      test:
+      - CMD-SHELL
+      - node -e "require('net').connect(3000,'127.0.0.1').on('connect',()=>process.exit(0)).on('error',()=>process.exit(1))"
       interval: 15s
       timeout: 5s
       retries: 5
-    restart: "no"
+    restart: unless-stopped
     volumes:
-      - storage_data:/data
-    network_mode: host
-
+    - storage_data:/data
+    ports:
+    - ${API_HOST_PORT:-6000}:3000
+    networks:
+    - local
   worker:
     build:
       context: ..
       dockerfile: personal-cloud-api/Dockerfile
     container_name: ${COMPOSE_PROJECT_NAME:-personalcloud-user}_worker
-    command: ["node", "dist/worker.js"]
+    command:
+    - node
+    - dist/worker.js
     user: root
     environment:
       JWT_SECRET: ${JWT_SECRET}
       REFRESH_SECRET: ${REFRESH_SECRET}
-      REDIS_HOST: 127.0.0.1
-      REDIS_PORT: "6380"
+      REDIS_HOST: redis
+      REDIS_PORT: '6379'
       LOCALFS_BASE_PATH: /data
-      SKIP_DOTENV: "1"
+      SKIP_DOTENV: '1'
     depends_on:
       redis:
         condition: service_healthy
-    restart: "no"
+    restart: unless-stopped
     volumes:
-      - storage_data:/data
-    network_mode: host
-
+    - storage_data:/data
+    healthcheck:
+      disable: true
+    networks:
+    - local
   dozzle:
     image: amir20/dozzle:latest
     container_name: ${COMPOSE_PROJECT_NAME:-personalcloud-user}_dozzle
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
+    - /var/run/docker.sock:/var/run/docker.sock
     environment:
       DOZZLE_LEVEL: info
       DOZZLE_TAILSIZE: 300
     ports:
-      - "${DOZZLE_PORT:-8080}:8080"
+    - ${DOZZLE_PORT:-8080}:8080
     restart: unless-stopped
     networks:
-      - local
-
+    - local
 networks:
   local:
     name: personalcloud_local
-
 volumes:
   mongo_data:
     name: personalcloud_local_mongo_data
