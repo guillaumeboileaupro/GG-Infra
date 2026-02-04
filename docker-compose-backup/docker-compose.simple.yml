@@ -1,7 +1,7 @@
 services:
   mongo:
     image: mongo:7
-    container_name: ${COMPOSE_PROJECT_NAME:-personalcloud}_mongo
+    container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_mongo
     command: ["mongod", "--bind_ip", "0.0.0.0", "--port", "27019"]
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:-admin}
@@ -13,7 +13,7 @@ services:
 
   redis:
     image: redis:7-alpine
-    container_name: ${COMPOSE_PROJECT_NAME:-personalcloud}_redis
+    container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_redis
     command: ["redis-server", "--bind", "0.0.0.0", "--port", "6380", "--protected-mode", "no"]
     network_mode: host
 
@@ -21,7 +21,7 @@ services:
     build:
       context: ..
       dockerfile: personal-cloud-api/Dockerfile
-    container_name: ${COMPOSE_PROJECT_NAME:-personalcloud}_api
+    container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_api
     depends_on:
       - mongo
       - redis

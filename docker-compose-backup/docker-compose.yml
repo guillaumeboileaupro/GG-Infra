@@ -1,7 +1,7 @@
 services:
   traefik:
     image: traefik:v3.0
-    container_name: ${COMPOSE_PROJECT_NAME:-personalcloud}_traefik
+    container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_traefik
     command:
       - --providers.docker=true
       - --providers.docker.exposedbydefault=false
@@ -27,7 +27,7 @@ services:
 
   mongo:
     image: mongo:7
-    container_name: ${COMPOSE_PROJECT_NAME:-personalcloud}_mongo
+    container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_mongo
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
@@ -41,7 +41,7 @@ services:
 
   redis:
     image: redis:7-alpine
-    container_name: ${COMPOSE_PROJECT_NAME:-personalcloud}_redis
+    container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_redis
     command: ["redis-server", "--bind", "0.0.0.0", "--protected-mode", "no"]
     #ports:
     #  - "6381:6379"
@@ -52,7 +52,7 @@ services:
     build:
       context: ..
       dockerfile: personal-cloud-api/Dockerfile
-    container_name: ${COMPOSE_PROJECT_NAME:-personalcloud}_api
+    container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_api
     environment:
       PORT: "3000"
       MONGO_URI: mongodb://${MONGO_INITDB_ROOT_USERNAME}:${MONGO_INITDB_ROOT_PASSWORD}@mongo:27017/${MONGO_DB}?authSource=admin
@@ -77,7 +77,7 @@ services:
       - traefik
     labels:
       - traefik.enable=true
-      - traefik.docker.network=${COMPOSE_PROJECT_NAME:-personalcloud}_traefik
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME:-gg-project}_traefik
       - traefik.http.routers.api.rule=Host(`api.localhost`)
       - traefik.http.routers.api.entrypoints=web
       - traefik.http.services.api.loadbalancer.server.port=3000
@@ -91,7 +91,7 @@ services:
     build:
       context: ..
       dockerfile: personal-cloud-api/Dockerfile
-    container_name: ${COMPOSE_PROJECT_NAME:-personalcloud}_worker
+    container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_worker
     command: ["node", "dist/worker.js"]
     environment:
       REDIS_HOST: redis
@@ -111,7 +111,7 @@ services:
 
   dozzle:
     image: amir20/dozzle:latest
-    container_name: ${COMPOSE_PROJECT_NAME:-personalcloud}_dozzle
+    container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_dozzle
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
     environment:
@@ -130,7 +130,7 @@ services:
 
   mailu-front:
     image: ${MAILU_IMAGE_REGISTRY:-ghcr.io/mailu}/nginx:${MAILU_IMAGE_TAG:-2.0.1}
-    container_name: ${COMPOSE_PROJECT_NAME:-personalcloud}_mailu_front
+    container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_mailu_front
     environment:
       DOMAIN: ${MAILU_DOMAIN}
       HOSTNAMES: ${MAILU_HOSTNAMES}
@@ -161,7 +161,7 @@ services:
 
   mailu-admin:
     image: ${MAILU_IMAGE_REGISTRY:-ghcr.io/mailu}/admin:${MAILU_IMAGE_TAG:-2.0.1}
-    container_name: ${COMPOSE_PROJECT_NAME:-personalcloud}_mailu_admin
+    container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_mailu_admin
     environment:
       DOMAIN: ${MAILU_DOMAIN}
       HOSTNAMES: ${MAILU_HOSTNAMES}
@@ -184,13 +184,13 @@ services:
 
   mailu-redis:
     image: redis:7-alpine
-    container_name: ${COMPOSE_PROJECT_NAME:-personalcloud}_mailu_redis
+    container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_mailu_redis
     networks:
       - mail
 
   mailu-imap:
     image: ${MAILU_IMAGE_REGISTRY:-ghcr.io/mailu}/dovecot:${MAILU_IMAGE_TAG:-2.0.1}
-    container_name: ${COMPOSE_PROJECT_NAME:-personalcloud}_mailu_imap
+    container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_mailu_imap
     environment:
       DOMAIN: ${MAILU_DOMAIN}
       HOSTNAMES: ${MAILU_HOSTNAMES}
@@ -213,7 +213,7 @@ services:
 
   mailu-smtp:
     image: ${MAILU_IMAGE_REGISTRY:-ghcr.io/mailu}/postfix:${MAILU_IMAGE_TAG:-2.0.1}
-    container_name: ${COMPOSE_PROJECT_NAME:-personalcloud}_mailu_smtp
+    container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_mailu_smtp
     environment:
       DOMAIN: ${MAILU_DOMAIN}
       HOSTNAMES: ${MAILU_HOSTNAMES}
@@ -236,7 +236,7 @@ services:
 
   mailu-antispam:
     image: ${MAILU_IMAGE_REGISTRY:-ghcr.io/mailu}/rspamd:${MAILU_IMAGE_TAG:-2.0.1}
-    container_name: ${COMPOSE_PROJECT_NAME:-personalcloud}_mailu_rspamd
+    container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_mailu_rspamd
     environment:
       DOMAIN: ${MAILU_DOMAIN}
       HOSTNAMES: ${MAILU_HOSTNAMES}
@@ -257,7 +257,7 @@ services:
 
   mailu-webmail:
     image: ${MAILU_IMAGE_REGISTRY:-ghcr.io/mailu}/roundcube:${MAILU_ROUNDCUBE_TAG:-1.9}
-    container_name: ${COMPOSE_PROJECT_NAME:-personalcloud}_mailu_webmail
+    container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_mailu_webmail
     environment:
       DOMAIN: ${MAILU_DOMAIN}
       HOSTNAMES: ${MAILU_HOSTNAMES}
@@ -283,31 +283,31 @@ services:
       - traefik.http.services.mail.loadbalancer.server.port=80
 volumes:
   mongo_data:
-    name: ${COMPOSE_PROJECT_NAME:-personalcloud}_mongo_data
+    name: ${COMPOSE_PROJECT_NAME:-gg-project}_mongo_data
     external: true
   storage_data:
-    name: ${COMPOSE_PROJECT_NAME:-personalcloud}_storage_data
+    name: ${COMPOSE_PROJECT_NAME:-gg-project}_storage_data
     external: true
   mail_data:
-    name: ${COMPOSE_PROJECT_NAME:-personalcloud}_mail_data
+    name: ${COMPOSE_PROJECT_NAME:-gg-project}_mail_data
     external: true
   mail_state:
-    name: ${COMPOSE_PROJECT_NAME:-personalcloud}_mail_state
+    name: ${COMPOSE_PROJECT_NAME:-gg-project}_mail_state
     external: true
   mail_logs:
-    name: ${COMPOSE_PROJECT_NAME:-personalcloud}_mail_logs
+    name: ${COMPOSE_PROJECT_NAME:-gg-project}_mail_logs
     external: true
   mail_filter:
-    name: ${COMPOSE_PROJECT_NAME:-personalcloud}_mail_filter
+    name: ${COMPOSE_PROJECT_NAME:-gg-project}_mail_filter
     external: true
 
 networks:
   traefik:
-    name: ${COMPOSE_PROJECT_NAME:-personalcloud}_traefik
+    name: ${COMPOSE_PROJECT_NAME:-gg-project}_traefik
   internal:
-    name: ${COMPOSE_PROJECT_NAME:-personalcloud}_internal
+    name: ${COMPOSE_PROJECT_NAME:-gg-project}_internal
     driver: bridge
     driver_opts:
       com.docker.network.bridge.enable_icc: "true"
   mail:
-    name: ${COMPOSE_PROJECT_NAME:-personalcloud}_mail
+    name: ${COMPOSE_PROJECT_NAME:-gg-project}_mail

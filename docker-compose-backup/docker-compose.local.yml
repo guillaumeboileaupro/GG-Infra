@@ -1,10 +1,10 @@
-name: personalcloud-local
+name: ${COMPOSE_PROJECT_NAME:-gg-project}
 
 services:
   mongo:
     image: mongo:7
     hostname: mongo
-    container_name: ${COMPOSE_PROJECT_NAME:-personalcloud-user}_mongo
+    container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_mongo
     command: ["mongod", "--bind_ip_all"]
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:-admin}
@@ -27,7 +27,7 @@ services:
   redis:
     image: redis:7-alpine
     hostname: redis
-    container_name: ${COMPOSE_PROJECT_NAME:-personalcloud-user}_redis
+    container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_redis
     command: ["redis-server", "--bind", "0.0.0.0", "--protected-mode", "no"]
     ports:
       - "6381:6379"
@@ -45,7 +45,7 @@ services:
     build:
       context: ..
       dockerfile: personal-cloud-api/Dockerfile
-    container_name: ${COMPOSE_PROJECT_NAME:-personalcloud-user}_api
+    container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_api
     user: root
     environment:
       MONGO_URI: ${MONGO_URI:-mongodb://${MONGO_INITDB_ROOT_USERNAME:-admin}:${MONGO_INITDB_ROOT_PASSWORD:-change_me}@127.0.0.1:27019/${MONGO_DB:-personal_cloud}?authSource=admin}
@@ -79,7 +79,7 @@ services:
     build:
       context: ..
       dockerfile: personal-cloud-api/Dockerfile
-    container_name: ${COMPOSE_PROJECT_NAME:-personalcloud-user}_worker
+    container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_worker
     command: ["node", "dist/worker.js"]
     user: root
     environment:
@@ -99,7 +99,7 @@ services:
 
   dozzle:
     image: amir20/dozzle:latest
-    container_name: ${COMPOSE_PROJECT_NAME:-personalcloud-user}_dozzle
+    container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_dozzle
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
     environment:
@@ -113,10 +113,10 @@ services:
 
 networks:
   local:
-    name: personalcloud_local
+    name: ${COMPOSE_PROJECT_NAME:-gg-project}_local
 
 volumes:
   mongo_data:
-    name: personalcloud_local_mongo_data
+    name: ${COMPOSE_PROJECT_NAME:-gg-project}_mongo_data
   storage_data:
-    name: personalcloud_local_storage_data
+    name: ${COMPOSE_PROJECT_NAME:-gg-project}_storage_data

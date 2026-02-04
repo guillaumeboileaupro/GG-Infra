@@ -1,9 +1,9 @@
-name: personalcloud-local
+name: ${COMPOSE_PROJECT_NAME:-gg-project}
 services:
   mongo:
     image: mongo:7
     hostname: mongo
-    container_name: ${COMPOSE_PROJECT_NAME:-personalcloud-user}_mongo
+    container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_mongo
     command:
     - mongod
     - --bind_ip_all
@@ -29,7 +29,7 @@ services:
   redis:
     image: redis:7-alpine
     hostname: redis
-    container_name: ${COMPOSE_PROJECT_NAME:-personalcloud-user}_redis
+    container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_redis
     command:
     - redis-server
     - --bind
@@ -54,7 +54,7 @@ services:
     build:
       context: ..
       dockerfile: personal-cloud-api/Dockerfile
-    container_name: ${COMPOSE_PROJECT_NAME:-personalcloud-user}_api
+    container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_api
     user: root
     environment:
       MONGO_URI: mongodb://${MONGO_INITDB_ROOT_USERNAME:-admin}:${MONGO_INITDB_ROOT_PASSWORD:-change_me}@mongo:27017/${MONGO_DB:-personal_cloud}?authSource=admin
@@ -85,6 +85,9 @@ services:
     restart: unless-stopped
     volumes:
     - storage_data:/data
+    - /var/run/docker.sock:/var/run/docker.sock
+    - ../scripts:/workspace/scripts:ro
+    - ../personal-cloud-infra:/workspace/personal-cloud-infra:ro
     ports:
     - ${API_HOST_PORT:-6000}:3000
     networks:
@@ -93,7 +96,7 @@ services:
     build:
       context: ..
       dockerfile: personal-cloud-api/Dockerfile
-    container_name: ${COMPOSE_PROJECT_NAME:-personalcloud-user}_worker
+    container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_worker
     command:
     - node
     - dist/worker.js
@@ -117,7 +120,7 @@ services:
     - local
   dozzle:
     image: amir20/dozzle:latest
-    container_name: ${COMPOSE_PROJECT_NAME:-personalcloud-user}_dozzle
+    container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_dozzle
     volumes:
     - /var/run/docker.sock:/var/run/docker.sock
     environment:
@@ -130,9 +133,12 @@ services:
     - local
 networks:
   local:
-    name: personalcloud_local
+    name: ${COMPOSE_PROJECT_NAME:-gg-project}_local
+    external: true
 volumes:
   mongo_data:
-    name: personalcloud_local_mongo_data
+    name: ${COMPOSE_PROJECT_NAME:-gg-project}_mongo_data
+    external: true
   storage_data:
-    name: personalcloud_local_storage_data
+    name: ${COMPOSE_PROJECT_NAME:-gg-project}_storage_data
+    external: true
