@@ -12,7 +12,7 @@ services:
     - --api.insecure=true
     ports:
     - ${TRAEFIK_HTTP_PORT:-8088}:80
-    - ${TRAEFIK_DASHBOARD_PORT:-8081}:8080
+    - ${TRAEFIK_DASHBOARD_BIND:-127.0.0.1}:${TRAEFIK_DASHBOARD_PORT:-8081}:8080
     volumes:
     - /var/run/docker.sock:/var/run/docker.sock:ro
     - ./traefik/dynamic:/etc/traefik/dynamic:ro
@@ -20,7 +20,7 @@ services:
     - traefik
     labels:
     - traefik.enable=true
-    - traefik.http.routers.traefik.rule=Host(`traefik.localhost`)
+    - traefik.http.routers.traefik.rule=Host(`${TRAEFIK_HOST_RULE:-traefik.localhost}`)
     - traefik.http.routers.traefik.entrypoints=web
     - traefik.http.routers.traefik.service=api@internal
     - traefik.http.routers.traefik.middlewares=${TRAEFIK_DASHBOARD_MIDDLEWARE:-}
@@ -60,23 +60,99 @@ services:
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN}
       REFRESH_SECRET: ${REFRESH_SECRET}
       REFRESH_EXPIRES_IN: ${REFRESH_EXPIRES_IN}
+      SESSION_SECRET: ${SESSION_SECRET:-dev_session_secret_change_me}
+      JWT_ISSUER: ${JWT_ISSUER:-gg-project-api}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-gg-project-web}
+      JWT_REFRESH_ISSUER: ${JWT_REFRESH_ISSUER:-gg-project-api-refresh}
+      JWT_REFRESH_AUDIENCE: ${JWT_REFRESH_AUDIENCE:-gg-project-refresh}
+      JWT_CLOCK_TOLERANCE_SEC: ${JWT_CLOCK_TOLERANCE_SEC:-30}
+      TRUST_PROXY: ${TRUST_PROXY:-true}
       CORS_ORIGIN: ${CORS_ORIGIN}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
       APP_ORIGIN: ${APP_ORIGIN:-http://localhost:4200}
+      APP_PUBLIC_URL: ${FRONTEND_BASE_URL:-http://localhost:4200}
+      FRONTEND_BASE_URL: ${FRONTEND_BASE_URL:-http://localhost:4200}
+      API_BASE_URL: ${API_BASE_URL:-http://localhost:6000}
+      FORCE_HTTPS: ${FORCE_HTTPS:-true}
+      ENABLE_SECURITY_HEADERS: ${ENABLE_SECURITY_HEADERS:-true}
+      ENABLE_SWAGGER_IN_PROD: ${ENABLE_SWAGGER_IN_PROD:-false}
+      ENABLE_CSRF_PROTECTION: ${ENABLE_CSRF_PROTECTION:-true}
+      CSRF_COOKIE_NAME: ${CSRF_COOKIE_NAME:-pc_csrf}
+      CSRF_HEADER_NAME: ${CSRF_HEADER_NAME:-x-xsrf-token}
+      CSRF_COOKIE_TTL_SEC: ${CSRF_COOKIE_TTL_SEC:-7200}
+      API_BODY_LIMIT: ${API_BODY_LIMIT:-2mb}
+      OAUTH_STATE_TTL_MS: ${OAUTH_STATE_TTL_MS:-600000}
+      OAUTH_PKCE_REQUIRED: ${OAUTH_PKCE_REQUIRED:-true}
+      RATE_LIMIT_WINDOW_MS: ${RATE_LIMIT_WINDOW_MS:-60000}
+      RATE_LIMIT_MAX: ${RATE_LIMIT_MAX:-240}
+      RATE_LIMIT_AUTH_WINDOW_MS: ${RATE_LIMIT_AUTH_WINDOW_MS:-900000}
+      RATE_LIMIT_AUTH_MAX: ${RATE_LIMIT_AUTH_MAX:-40}
+      RATE_LIMIT_OAUTH_WINDOW_MS: ${RATE_LIMIT_OAUTH_WINDOW_MS:-600000}
+      RATE_LIMIT_OAUTH_MAX: ${RATE_LIMIT_OAUTH_MAX:-30}
+      RATE_LIMIT_CONTACT_WINDOW_MS: ${RATE_LIMIT_CONTACT_WINDOW_MS:-900000}
+      RATE_LIMIT_CONTACT_MAX: ${RATE_LIMIT_CONTACT_MAX:-15}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://localhost:${API_HOST_PORT:-6000}/auth/google/callback}
+      GOOGLE_CONTACTS_REDIRECT_URI: ${GOOGLE_CONTACTS_REDIRECT_URI:-http://localhost:${API_HOST_PORT:-6000}/contacts/google/callback}
+      GOOGLE_SCOPES: ${GOOGLE_SCOPES:-openid email profile https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/contacts.readonly https://www.googleapis.com/auth/gmail.modify}
       STORAGE_BACKEND: localfs
       LOCALFS_BASE_PATH: /data
+      STORAGE_ROOT: ${STORAGE_ROOT:-/data}
+      STORAGE_VOLUMES: ${STORAGE_VOLUMES:-[{"id":"disk1","label":"Disque 1","mountPath":"/data/disk1","isDefault":true,"storageType":"nas"},{"id":"disk2","label":"Disque 2","mountPath":"/data/disk2","isDefault":false,"storageType":"nas"},{"id":"local","label":"Local","mountPath":"/data","isDefault":false,"storageType":"local"}]}
+      FILES_MAX_UPLOAD_BYTES: ${FILES_MAX_UPLOAD_BYTES:-104857600}
+      FILES_ALLOWED_MIME_TYPES: ${FILES_ALLOWED_MIME_TYPES:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_FROM: ${SMTP_FROM:-no-reply@localhost}
+      CONTACT_TO: ${CONTACT_TO:-}
+      CONTACT_PUBLIC_EMAIL: ${CONTACT_PUBLIC_EMAIL:-}
+      CONTACT_PUBLIC_PHONE: ${CONTACT_PUBLIC_PHONE:-}
+      CONTACT_PUBLIC_LOCATION: ${CONTACT_PUBLIC_LOCATION:-}
+      CONTACT_PUBLIC_AVAILABILITY: ${CONTACT_PUBLIC_AVAILABILITY:-}
+      CONTACT_PUBLIC_GITHUB: ${CONTACT_PUBLIC_GITHUB:-}
+      CONTACT_PUBLIC_LINKEDIN: ${CONTACT_PUBLIC_LINKEDIN:-}
+      CONTACT_RATE_LIMIT_MAX: ${CONTACT_RATE_LIMIT_MAX:-5}
+      CONTACT_RATE_LIMIT_WINDOW_MS: ${CONTACT_RATE_LIMIT_WINDOW_MS:-900000}
+      WEATHER_PROVIDER: ${WEATHER_PROVIDER:-weatherapi}
+      WEATHER_PROVIDER_BASE_URL: ${WEATHER_PROVIDER_BASE_URL:-https://api.weatherapi.com/v1}
+      WEATHER_API_KEY: ${WEATHER_API_KEY:-}
+      METEOFRANCE_BASE_URL: ${METEOFRANCE_BASE_URL:-https://webservice.meteofrance.com}
+      METEOFRANCE_API_KEY: ${METEOFRANCE_API_KEY:-}
+      WEATHER_DEFAULT_CITY: ${WEATHER_DEFAULT_CITY:-Nice}
+      WEATHER_DEFAULT_COUNTRY: ${WEATHER_DEFAULT_COUNTRY:-FR}
+      CV_ORCID_ID: ${CV_ORCID_ID:-}
+      CV_SUBTITLE: ${CV_SUBTITLE:-}
+      CV_LOCATION: ${CV_LOCATION:-}
+      CV_CONTACT_SUMMARY: ${CV_CONTACT_SUMMARY:-}
+      CV_AUTHOR_FULL_NAME: ${CV_AUTHOR_FULL_NAME:-}
+      CV_AUTHOR_FIRST_NAME: ${CV_AUTHOR_FIRST_NAME:-}
+      CV_AUTHOR_LAST_NAME: ${CV_AUTHOR_LAST_NAME:-}
+      CV_GITHUB_USERNAME: ${CV_GITHUB_USERNAME:-}
+      GITHUB_API_TOKEN: ${GITHUB_API_TOKEN:-}
+      HAL_API_BASE_URL: ${HAL_API_BASE_URL:-https://api.archives-ouvertes.fr}
+      THESES_API_BASE_URL: ${THESES_API_BASE_URL:-https://theses.fr/api/v1}
+      CV_LINKEDIN_URL: ${CV_LINKEDIN_URL:-}
+      CV_RESEARCHGATE_URL: ${CV_RESEARCHGATE_URL:-}
+      CV_PDF_PATH: ${CV_PDF_PATH:-/assets/cv/Guillaume-Boileau-CV.pdf}
     depends_on:
     - mongo
     - redis
     restart: unless-stopped
     volumes:
     - storage_data:/data
+    - storage_disk1:/data/disk1
+    - storage_disk2:/data/disk2
     networks:
     - internal
     - traefik
     labels:
     - traefik.enable=true
     - traefik.docker.network=${COMPOSE_PROJECT_NAME:-gg-project}_traefik
-    - traefik.http.routers.api.rule=Host(`api.localhost`)
+    - traefik.http.routers.api.rule=Host(`${API_HOST_RULE:-api.localhost}`)
     - traefik.http.routers.api.entrypoints=web
     - traefik.http.services.api.loadbalancer.server.port=3000
     healthcheck:
@@ -103,6 +179,8 @@ services:
     restart: unless-stopped
     volumes:
     - storage_data:/data
+    - storage_disk1:/data/disk1
+    - storage_disk2:/data/disk2
     networks:
     - internal
     healthcheck:
@@ -122,7 +200,7 @@ services:
     - traefik
     labels:
     - traefik.enable=true
-    - traefik.http.routers.dozzle.rule=Host(`logs.localhost`)
+    - traefik.http.routers.dozzle.rule=Host(`${LOGS_HOST_RULE:-logs.localhost}`)
     - traefik.http.routers.dozzle.entrypoints=web
     - traefik.http.services.dozzle.loadbalancer.server.port=8080
   mailu-front:
@@ -281,7 +359,7 @@ services:
     - traefik
     labels:
     - traefik.enable=true
-    - traefik.http.routers.mail.rule=Host(`mail.localhost`)
+    - traefik.http.routers.mail.rule=Host(`${MAIL_HOST_RULE:-mail.localhost}`)
     - traefik.http.routers.mail.entrypoints=web
     - traefik.http.services.mail.loadbalancer.server.port=80
     profiles:
@@ -292,6 +370,12 @@ volumes:
     external: true
   storage_data:
     name: ${COMPOSE_PROJECT_NAME:-gg-project}_storage_data
+    external: true
+  storage_disk1:
+    name: ${COMPOSE_PROJECT_NAME:-gg-project}_storage_disk1
+    external: true
+  storage_disk2:
+    name: ${COMPOSE_PROJECT_NAME:-gg-project}_storage_disk2
     external: true
   mail_data:
     name: ${COMPOSE_PROJECT_NAME:-gg-project}_mail_data
