@@ -21,19 +21,20 @@ Le builder s'attend a ce que les repos soient clones au meme niveau :
 
 ## Demarrage local (HTTP)
 1) Copier `.env.example` en `.env` et ajuster les variables.
-2) Ajouter les hostnames dans `/etc/hosts` :
+2) Option recommandee: creer aussi `.env.local` (specifique machine locale).
+3) Ajouter les hostnames dans `/etc/hosts` :
 
 ```
 127.0.0.1 api.localhost app.localhost logs.localhost traefik.localhost mail.localhost
 ```
 
-3) Lancer :
+4) Lancer :
 
 ```
 docker compose up -d --build
 ```
 
-4) Suivre les logs :
+5) Suivre les logs :
 
 ```
 docker compose logs -f
@@ -45,6 +46,10 @@ URLs locales :
 - http://logs.localhost
 - http://traefik.localhost
 - http://mail.localhost
+
+Le demarrage local via la racine du repo utilise explicitement:
+- `personal-cloud-infra/.env.local` si present
+- sinon `personal-cloud-infra/.env`
 
 ## Auth basic optionnelle pour le dashboard Traefik
 Par defaut, le dashboard est accessible sans auth. Pour l'activer :
@@ -67,24 +72,82 @@ TRAEFIK_DASHBOARD_MIDDLEWARE=traefik-auth@file
 docker compose up -d --build
 ```
 
-## Deploiement prod (HTTPS + Let's Encrypt)
-1) Definir `ACME_EMAIL` et `DOMAIN_BASE` dans `.env`.
-2) Lancer :
+## OVH DNS setup
+Pour un domaine OVH `gg-project.<tld>`, creer les enregistrements DNS suivants:
+
+1) `A` (et `AAAA` si IPv6) pour le front:
+- `gg-project.<tld>` -> IP publique du serveur Docker
+
+2) `A` (et `AAAA`) pour l'API:
+- `api.gg-project.<tld>` -> meme IP publique
+
+3) Optionnel:
+- `traefik.gg-project.<tld>` -> IP publique du serveur (dashboard Traefik protege)
+- `logs.gg-project.<tld>` -> IP publique du serveur (Dozzle, profil `ops`)
+
+Important:
+- Ne pas coder l'IP en dur dans le repo.
+- Laisser la propagation DNS se terminer avant de lancer l'emission ACME.
+- Si IP dynamique: utiliser un DDNS (DuckDNS ou OVH DynHost). Aucun changement de code n'est requis.
+
+## Deploiement prod OVH (HTTPS + Let's Encrypt)
+1) Copier `personal-cloud-infra/.env.prod.example` vers `personal-cloud-infra/.env.prod`.
+2) Renseigner au minimum:
+- `DOMAIN_BASE=gg-project.<tld>`
+- `ACME_EMAIL=adresse-valide@domaine`
+- secrets JWT/session forts
+- `FRONTEND_BASE_URL=https://gg-project.<tld>`
+- `API_BASE_URL=https://api.gg-project.<tld>`
+- `GOOGLE_REDIRECT_URI=https://api.gg-project.<tld>/auth/google/callback`
+3) Generer un mot de passe Traefik dashboard (optionnel mais recommande):
 
 ```
-docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+./personal-cloud-infra/scripts/gen-basic-auth.sh <user> <password>
 ```
 
-Exemples d'URLs prod :
-- https://app.example.com
-- https://api.example.com/docs
-- https://logs.example.com
-- https://traefik.example.com
+4) Depuis la racine du repo:
+
+```
+make up-prod
+```
+
+Routing choisi en production (URL unique):
+- Frontend: `https://gg-project.<tld>`
+- API principale: `https://api.gg-project.<tld>` (host-based)
+- Alias de compatibilite: `https://gg-project.<tld>/api/*` (path-based `stripPrefix`)
+
+Effets prod:
+- HTTP -> HTTPS automatique
+- certificats Let's Encrypt automatiques (HTTP-01)
+- headers de securite appliques au niveau Traefik
+- dashboard Traefik expose uniquement en HTTPS + basic auth
+
+Le mode prod est declenche uniquement via `make up-prod`.
+Le mode local (`make up`) reste en HTTP pour ne pas casser le developpement.
+
+## Self-hosting avec Freebox (preparation)
+
+Objectif: preparer maintenant, deploiement plus tard sans refactor.
+
+Freebox (quand le serveur maison sera pret):
+- rediriger TCP 80 -> hote Docker (Traefik HTTP)
+- rediriger TCP 443 -> hote Docker (Traefik HTTPS)
+- conserver `make up` pour le local, utiliser `make up-prod` uniquement pour le domaine
+
+DNS OVH:
+- `gg-project.fr` -> IP publique domicile
+- `api.gg-project.fr` -> meme IP
+
+Note IP publique / CG-NAT:
+- cette architecture suppose une IP joignable depuis internet
+- si la ligne est en CG-NAT, demander une IPv4 publique (mode full-stack Free) avant mise en prod
+- IP dynamique compatible via DuckDNS ou OVH DynHost
 
 ## Notes securite
 - Dozzle monte `/var/run/docker.sock` pour lire les logs Docker. Cela donne un acces eleve a l'hote Docker.
   Recommandations : limiter l'acces au reseau Traefik, activer une auth en amont, et proteger via firewall si expose.
 - Ne commitez pas votre `.env` ni de secrets.
+- Ne commitez pas `.env.local` ni `.env.prod`.
 - Mailu requiert un vrai domaine pour l'envoi/reception; en local, Roundcube sert surtout pour valider l'interface.
 
 ## Details services
