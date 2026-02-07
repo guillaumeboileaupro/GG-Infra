@@ -1,2 +1,4 @@
 .env
+.env.local
+.env.prod
 traefik/acme/acme.json
