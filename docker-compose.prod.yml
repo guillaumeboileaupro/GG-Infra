@@ -1,43 +1,104 @@
-version: '3.9'
 services:
   traefik:
     command:
-    - --entrypoints.websecure.address=:443
-    - --certificatesresolvers.le.acme.email=${ACME_EMAIL}
-    - --certificatesresolvers.le.acme.storage=/letsencrypt/acme.json
-    - --certificatesresolvers.le.acme.httpchallenge.entrypoint=web
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --providers.file.directory=/etc/traefik/dynamic
+      - --providers.file.watch=true
+      - --entrypoints.web.address=:80
+      - --entrypoints.web.http.redirections.entrypoint.to=websecure
+      - --entrypoints.web.http.redirections.entrypoint.scheme=https
+      - --entrypoints.web.http.redirections.entrypoint.permanent=true
+      - --entrypoints.websecure.address=:443
+      - --api.dashboard=true
+      - --api.insecure=false
+      - --certificatesresolvers.le.acme.email=${ACME_EMAIL}
+      - --certificatesresolvers.le.acme.storage=/letsencrypt/acme.json
+      - --certificatesresolvers.le.acme.httpchallenge=true
+      - --certificatesresolvers.le.acme.httpchallenge.entrypoint=web
     ports:
-    - 443:443
+      - ${TRAEFIK_HTTP_PORT:-80}:80
+      - ${TRAEFIK_HTTPS_PORT:-443}:443
     volumes:
-    - ./traefik/acme:/letsencrypt
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./traefik/dynamic:/etc/traefik/dynamic:ro
+      - ./traefik/acme:/letsencrypt
     labels:
-    - traefik.http.routers.traefik.rule=Host(`traefik.${DOMAIN_BASE}`)
-    - traefik.http.routers.traefik.entrypoints=websecure
-    - traefik.http.routers.traefik.tls=true
-    - traefik.http.routers.traefik.tls.certresolver=le
+      - traefik.enable=true
+      - traefik.http.routers.traefik.rule=Host(`traefik.${DOMAIN_BASE}`)
+      - traefik.http.routers.traefik.entrypoints=websecure
+      - traefik.http.routers.traefik.tls=true
+      - traefik.http.routers.traefik.tls.certresolver=le
+      - traefik.http.routers.traefik.service=api@internal
+      - traefik.http.routers.traefik.middlewares=${TRAEFIK_DASHBOARD_MIDDLEWARE:-traefik-auth@file},security-headers@file
+
   api:
+    environment:
+      NODE_ENV: production
+      TRUST_PROXY: ${TRUST_PROXY:-true}
+      FORCE_HTTPS: ${FORCE_HTTPS:-true}
+      APP_PUBLIC_URL: https://${DOMAIN_BASE}
+      FRONTEND_BASE_URL: https://${DOMAIN_BASE}
+      API_BASE_URL: https://api.${DOMAIN_BASE}
+      CORS_ORIGIN: https://${DOMAIN_BASE}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-https://${DOMAIN_BASE},https://api.${DOMAIN_BASE}}
     labels:
-    - traefik.http.routers.api.rule=Host(`api.${DOMAIN_BASE}`)
-    - traefik.http.routers.api.entrypoints=websecure
-    - traefik.http.routers.api.tls=true
-    - traefik.http.routers.api.tls.certresolver=le
+      - traefik.enable=true
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME:-gg-project}_traefik
+      - traefik.http.routers.api.rule=Host(`api.${DOMAIN_BASE}`)
+      - traefik.http.routers.api.entrypoints=websecure
+      - traefik.http.routers.api.priority=100
+      - traefik.http.routers.api.tls=true
+      - traefik.http.routers.api.tls.certresolver=le
+      - traefik.http.routers.api.middlewares=security-headers@file
+      - traefik.http.routers.api-on-root.rule=Host(`${DOMAIN_BASE}`) && PathPrefix(`/api`)
+      - traefik.http.routers.api-on-root.entrypoints=websecure
+      - traefik.http.routers.api-on-root.priority=110
+      - traefik.http.routers.api-on-root.tls=true
+      - traefik.http.routers.api-on-root.tls.certresolver=le
+      - traefik.http.routers.api-on-root.middlewares=strip-api-prefix@file,security-headers@file
+      - traefik.http.routers.api-on-root.service=api
+      - traefik.http.services.api.loadbalancer.server.port=3000
+
   front:
+    build:
+      context: ..
+      dockerfile: personal-cloud-infra/front.Dockerfile
+    container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_front
+    restart: unless-stopped
+    depends_on:
+      - api
+    networks:
+      - traefik
     labels:
-    - traefik.http.routers.front.rule=Host(`app.${DOMAIN_BASE}`)
-    - traefik.http.routers.front.entrypoints=websecure
-    - traefik.http.routers.front.tls=true
-    - traefik.http.routers.front.tls.certresolver=le
+      - traefik.enable=true
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME:-gg-project}_traefik
+      - traefik.http.routers.front.rule=Host(`${DOMAIN_BASE}`)
+      - traefik.http.routers.front.entrypoints=websecure
+      - traefik.http.routers.front.priority=10
+      - traefik.http.routers.front.tls=true
+      - traefik.http.routers.front.tls.certresolver=le
+      - traefik.http.routers.front.middlewares=security-headers@file
+      - traefik.http.services.front.loadbalancer.server.port=80
+
   dozzle:
+    profiles:
+      - ops
+    ports: []
     labels:
-    - traefik.http.routers.dozzle.rule=Host(`logs.${DOMAIN_BASE}`)
-    - traefik.http.routers.dozzle.entrypoints=websecure
-    - traefik.http.routers.dozzle.tls=true
-    - traefik.http.routers.dozzle.tls.certresolver=le
+      - traefik.enable=true
+      - traefik.http.routers.dozzle.rule=Host(`logs.${DOMAIN_BASE}`)
+      - traefik.http.routers.dozzle.entrypoints=websecure
+      - traefik.http.routers.dozzle.tls=true
+      - traefik.http.routers.dozzle.tls.certresolver=le
+      - traefik.http.routers.dozzle.middlewares=traefik-auth@file,security-headers@file
+      - traefik.http.services.dozzle.loadbalancer.server.port=8080
+
   mailu-webmail:
     labels:
-    - traefik.http.routers.mail.rule=Host(`mail.${DOMAIN_BASE}`)
-    - traefik.http.routers.mail.entrypoints=websecure
-    - traefik.http.routers.mail.tls=true
-    - traefik.http.routers.mail.tls.certresolver=le
-    profiles:
-    - mail
+      - traefik.enable=true
+      - traefik.http.routers.mail.rule=Host(`mail.${DOMAIN_BASE}`)
+      - traefik.http.routers.mail.entrypoints=websecure
+      - traefik.http.routers.mail.tls=true
+      - traefik.http.routers.mail.tls.certresolver=le
+      - traefik.http.routers.mail.middlewares=security-headers@file
