@@ -25,7 +25,9 @@ services:
     - --port
     - '6380'
     - --protected-mode
-    - 'no'
+    - 'yes'
+    - --requirepass
+    - ${REDIS_PASSWORD:-dev_redis_password_change_me}
     network_mode: host
   api:
     build:
@@ -78,9 +80,11 @@ services:
       GOOGLE_SCOPES: ${GOOGLE_SCOPES:-openid email profile https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/contacts.readonly https://www.googleapis.com/auth/gmail.modify}
       REDIS_HOST: 127.0.0.1
       REDIS_PORT: 6380
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-dev_redis_password_change_me}
       STORAGE_BACKEND: localfs
       LOCALFS_BASE_PATH: /data
       STORAGE_ROOT: ${STORAGE_ROOT:-/data}
+      UPLOAD_TMP_DIR: ${UPLOAD_TMP_DIR:-/tmp/personal-cloud-uploads}
       STORAGE_VOLUMES: ${STORAGE_VOLUMES:-[{"id":"disk1","label":"Disque 1","mountPath":"/data/disk1","isDefault":true,"storageType":"nas"},{"id":"disk2","label":"Disque 2","mountPath":"/data/disk2","isDefault":false,"storageType":"nas"},{"id":"local","label":"Local","mountPath":"/data","isDefault":false,"storageType":"local"}]}
       FILES_MAX_UPLOAD_BYTES: ${FILES_MAX_UPLOAD_BYTES:-104857600}
       FILES_ALLOWED_MIME_TYPES: ${FILES_ALLOWED_MIME_TYPES:-}
