@@ -43,7 +43,9 @@ services:
     - --bind
     - 0.0.0.0
     - --protected-mode
-    - 'no'
+    - 'yes'
+    - --requirepass
+    - ${REDIS_PASSWORD:-dev_redis_password_change_me}
     networks:
     - internal
   api:
@@ -56,6 +58,7 @@ services:
       MONGO_URI: mongodb://${MONGO_INITDB_ROOT_USERNAME}:${MONGO_INITDB_ROOT_PASSWORD}@mongo:27017/${MONGO_DB}?authSource=admin
       REDIS_HOST: redis
       REDIS_PORT: '6379'
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-dev_redis_password_change_me}
       JWT_SECRET: ${JWT_SECRET}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN}
       REFRESH_SECRET: ${REFRESH_SECRET}
@@ -99,9 +102,14 @@ services:
       STORAGE_BACKEND: localfs
       LOCALFS_BASE_PATH: /data
       STORAGE_ROOT: ${STORAGE_ROOT:-/data}
+      UPLOAD_TMP_DIR: ${UPLOAD_TMP_DIR:-/tmp/personal-cloud-uploads}
       STORAGE_VOLUMES: ${STORAGE_VOLUMES:-[{"id":"disk1","label":"Disque 1","mountPath":"/data/disk1","isDefault":true,"storageType":"nas"},{"id":"disk2","label":"Disque 2","mountPath":"/data/disk2","isDefault":false,"storageType":"nas"},{"id":"local","label":"Local","mountPath":"/data","isDefault":false,"storageType":"local"}]}
       FILES_MAX_UPLOAD_BYTES: ${FILES_MAX_UPLOAD_BYTES:-104857600}
       FILES_ALLOWED_MIME_TYPES: ${FILES_ALLOWED_MIME_TYPES:-}
+      PHOTO_AI_SERVICE_URL: ${PHOTO_AI_SERVICE_URL:-}
+      PHOTO_AI_TIMEOUT_MS: ${PHOTO_AI_TIMEOUT_MS:-5000}
+      PHOTO_AI_AUTO_ANALYZE_ON_SEARCH: ${PHOTO_AI_AUTO_ANALYZE_ON_SEARCH:-false}
+      PHOTO_AI_SEARCH_ANALYZE_LIMIT: ${PHOTO_AI_SEARCH_ANALYZE_LIMIT:-8}
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USER: ${SMTP_USER:-}
@@ -173,6 +181,7 @@ services:
     environment:
       REDIS_HOST: redis
       REDIS_PORT: '6379'
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-dev_redis_password_change_me}
       LOCALFS_BASE_PATH: /data
     depends_on:
     - redis
