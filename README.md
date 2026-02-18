@@ -146,6 +146,17 @@ Note IP publique / CG-NAT:
 ## Notes securite
 - Dozzle monte `/var/run/docker.sock` pour lire les logs Docker. Cela donne un acces eleve a l'hote Docker.
   Recommandations : limiter l'acces au reseau Traefik, activer une auth en amont, et proteger via firewall si expose.
+- Le projet utilise un proxy Docker restreint (`docker-proxy`) pour eviter de monter directement le socket Docker dans `api`/`worker`.
+- Des limites anti-abus sont actives:
+  - limites CPU/RAM/PIDs sur services critiques (`api`, `worker`, `photo-ai`, `front`)
+  - conteneurs en mode `read_only` + `no-new-privileges` + `cap_drop: ALL` quand possible
+  - rate-limit Traefik (`global-ratelimit`, `api-ratelimit`) + limite de requetes en vol (`req-inflight`)
+- Pour verifier la posture de securite runtime:
+
+```
+make security-audit
+```
+
 - Ne commitez pas votre `.env` ni de secrets.
 - Ne commitez pas `.env.local` ni `.env.prod`.
 - Mailu requiert un vrai domaine pour l'envoi/reception; en local, Roundcube sert surtout pour valider l'interface.
