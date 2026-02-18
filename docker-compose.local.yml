@@ -1,5 +1,29 @@
 name: ${COMPOSE_PROJECT_NAME:-gg-project}
 services:
+  storage-perms:
+    image: busybox:1.36
+    container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_storage_perms
+    user: "0:0"
+    command:
+    - sh
+    - -lc
+    - mkdir -p /data /data/disk1 /data/disk2 && chown -R 1001:1001 /data && chmod -R u+rwX,g+rwX /data
+    restart: "no"
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    cap_add:
+    - CHOWN
+    - FOWNER
+    - DAC_OVERRIDE
+    volumes:
+    - storage_data:/data
+    - storage_disk1:/data/disk1
+    - storage_disk2:/data/disk2
+    networks:
+    - local
+
   mongo:
     image: mongo:7
     hostname: mongo
@@ -218,6 +242,8 @@ services:
       MONGO_URL: mongodb://${MONGO_INITDB_ROOT_USERNAME:-admin}:${MONGO_INITDB_ROOT_PASSWORD:-change_me}@mongo:27017/${MONGO_DB:-personal_cloud}?authSource=admin
       DOCKER_HOST: ${DOCKER_HOST:-tcp://docker-proxy:2375}
     depends_on:
+      storage-perms:
+        condition: service_completed_successfully
       mongo:
         condition: service_healthy
       redis:
@@ -274,6 +300,8 @@ services:
       SKIP_DOTENV: '1'
       DOCKER_HOST: ${DOCKER_HOST:-tcp://docker-proxy:2375}
     depends_on:
+      storage-perms:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
       docker-proxy:
@@ -303,15 +331,17 @@ services:
     container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_front
     profiles:
     - front
+    user: ${FRONT_UID:-1000}:${FRONT_GID:-1000}
     working_dir: /workspace/personal-cloud-front
     command:
     - sh
     - -lc
-    - npm ci && npx ng serve --proxy-config proxy.conf.docker.json --host 0.0.0.0 --port 4200
+    - npm ci --no-audit --no-fund --loglevel=error && npx ng serve --proxy-config proxy.conf.docker.json --host 0.0.0.0 --port 4200
     environment:
       NODE_ENV: ${NODE_ENV:-local}
       CHOKIDAR_USEPOLLING: 'true'
       CHOKIDAR_INTERVAL: '250'
+      NPM_CONFIG_CACHE: /tmp/.npm
     depends_on:
     - api
     restart: unless-stopped
@@ -324,7 +354,7 @@ services:
     cpus: 1.50
     volumes:
     - ../personal-cloud-front:/workspace/personal-cloud-front
-    - /workspace/personal-cloud-front/node_modules
+    - ../personal-cloud-front/node_modules:/workspace/personal-cloud-front/node_modules
     ports:
     - ${FRONT_PORT:-4200}:4200
     networks:
