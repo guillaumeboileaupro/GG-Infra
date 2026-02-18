@@ -19,3 +19,16 @@ http:
         stsIncludeSubdomains: true
         stsPreload: true
         forceSTSHeader: true
+    global-ratelimit:
+      rateLimit:
+        average: 120
+        burst: 240
+        period: 1s
+    api-ratelimit:
+      rateLimit:
+        average: 60
+        burst: 120
+        period: 1s
+    req-inflight:
+      inFlightReq:
+        amount: 120

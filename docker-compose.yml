@@ -16,6 +16,14 @@ services:
     volumes:
     - /var/run/docker.sock:/var/run/docker.sock:ro
     - ./traefik/dynamic:/etc/traefik/dynamic:ro
+    security_opt:
+    - no-new-privileges:true
+    read_only: true
+    tmpfs:
+    - /tmp
+    cap_drop:
+    - ALL
+    pids_limit: 128
     networks:
     - traefik
     labels:
@@ -23,7 +31,7 @@ services:
     - traefik.http.routers.traefik.rule=Host(`${TRAEFIK_HOST_RULE:-traefik.localhost}`)
     - traefik.http.routers.traefik.entrypoints=web
     - traefik.http.routers.traefik.service=api@internal
-    - traefik.http.routers.traefik.middlewares=${TRAEFIK_DASHBOARD_MIDDLEWARE:-}
+    - traefik.http.routers.traefik.middlewares=${TRAEFIK_DASHBOARD_MIDDLEWARE:-},security-headers@file,global-ratelimit@file,req-inflight@file
   mongo:
     image: mongo:7
     container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_mongo
@@ -46,6 +54,41 @@ services:
     - 'yes'
     - --requirepass
     - ${REDIS_PASSWORD:-dev_redis_password_change_me}
+    networks:
+    - internal
+  docker-proxy:
+    image: ghcr.io/tecnativa/docker-socket-proxy:0.3.0
+    container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_docker_proxy
+    environment:
+      CONTAINERS: 1
+      EVENTS: 1
+      INFO: 1
+      SYSTEM: 1
+      POST: 0
+      AUTH: 0
+      BUILD: 0
+      COMMIT: 0
+      CONFIGS: 0
+      DISTRIBUTION: 0
+      EXEC: 0
+      IMAGES: 0
+      NETWORKS: 0
+      NODES: 0
+      PLUGINS: 0
+      SECRETS: 0
+      SERVICES: 0
+      SESSION: 0
+      SWARM: 0
+      TASKS: 0
+      VOLUMES: 0
+    volumes:
+    - /var/run/docker.sock:/var/run/docker.sock:ro
+    restart: unless-stopped
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    pids_limit: 64
     networks:
     - internal
   api:
@@ -146,10 +189,23 @@ services:
       CV_LINKEDIN_URL: ${CV_LINKEDIN_URL:-}
       CV_RESEARCHGATE_URL: ${CV_RESEARCHGATE_URL:-}
       CV_PDF_PATH: ${CV_PDF_PATH:-/assets/cv/Guillaume-Boileau-CV.pdf}
+      DOCKER_HOST: ${DOCKER_HOST:-tcp://docker-proxy:2375}
     depends_on:
     - mongo
     - redis
+    - docker-proxy
     restart: unless-stopped
+    read_only: true
+    tmpfs:
+    - /tmp
+    - /var/tmp
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    pids_limit: 256
+    mem_limit: 1024m
+    cpus: 1.50
     volumes:
     - storage_data:/data
     - storage_disk1:/data/disk1
@@ -163,6 +219,7 @@ services:
     - traefik.http.routers.api.rule=Host(`${API_HOST_RULE:-api.localhost}`)
     - traefik.http.routers.api.entrypoints=web
     - traefik.http.services.api.loadbalancer.server.port=3000
+    - traefik.http.routers.api.middlewares=security-headers@file,api-ratelimit@file,req-inflight@file
     healthcheck:
       test:
       - CMD-SHELL
@@ -183,9 +240,22 @@ services:
       REDIS_PORT: '6379'
       REDIS_PASSWORD: ${REDIS_PASSWORD:-dev_redis_password_change_me}
       LOCALFS_BASE_PATH: /data
+      DOCKER_HOST: ${DOCKER_HOST:-tcp://docker-proxy:2375}
     depends_on:
     - redis
+    - docker-proxy
     restart: unless-stopped
+    read_only: true
+    tmpfs:
+    - /tmp
+    - /var/tmp
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    pids_limit: 128
+    mem_limit: 512m
+    cpus: 1.00
     volumes:
     - storage_data:/data
     - storage_disk1:/data/disk1
@@ -198,12 +268,20 @@ services:
     image: amir20/dozzle:latest
     container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_dozzle
     volumes:
-    - /var/run/docker.sock:/var/run/docker.sock
+    - /var/run/docker.sock:/var/run/docker.sock:ro
+    security_opt:
+    - no-new-privileges:true
+    read_only: true
+    tmpfs:
+    - /tmp
+    cap_drop:
+    - ALL
+    pids_limit: 128
     environment:
       DOZZLE_LEVEL: info
       DOZZLE_TAILSIZE: 300
     ports:
-    - ${DOZZLE_PORT:-8083}:8080
+    - ${DOZZLE_BIND:-127.0.0.1}:${DOZZLE_PORT:-8083}:8080
     restart: unless-stopped
     networks:
     - traefik
@@ -212,6 +290,7 @@ services:
     - traefik.http.routers.dozzle.rule=Host(`${LOGS_HOST_RULE:-logs.localhost}`)
     - traefik.http.routers.dozzle.entrypoints=web
     - traefik.http.services.dozzle.loadbalancer.server.port=8080
+    - traefik.http.routers.dozzle.middlewares=${TRAEFIK_DASHBOARD_MIDDLEWARE:-},security-headers@file,global-ratelimit@file,req-inflight@file
   mailu-front:
     image: ${MAILU_IMAGE_REGISTRY:-ghcr.io/mailu}/nginx:${MAILU_IMAGE_TAG:-2.0.1}
     container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_mailu_front
