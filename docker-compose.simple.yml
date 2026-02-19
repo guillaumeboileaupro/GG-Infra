@@ -4,17 +4,13 @@ services:
     container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_mongo
     command:
     - mongod
-    - --bind_ip
-    - 127.0.0.1
-    - --port
-    - '27019'
+    - --bind_ip_all
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:-admin}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:-change_me}
       MONGO_INITDB_DATABASE: ${MONGO_DB:-personal_cloud}
     volumes:
     - mongo_data:/data/db
-    network_mode: host
   redis:
     image: redis:7-alpine
     container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_redis
@@ -22,13 +18,10 @@ services:
     - redis-server
     - --bind
     - 0.0.0.0
-    - --port
-    - '6380'
     - --protected-mode
     - 'yes'
     - --requirepass
     - ${REDIS_PASSWORD:-dev_redis_password_change_me}
-    network_mode: host
   api:
     build:
       context: ..
@@ -38,7 +31,7 @@ services:
     - mongo
     - redis
     environment:
-      MONGO_URI: mongodb://${MONGO_INITDB_ROOT_USERNAME:-admin}:${MONGO_INITDB_ROOT_PASSWORD:-change_me}@127.0.0.1:27019/${MONGO_DB:-personal_cloud}?authSource=admin
+      MONGO_URI: mongodb://${MONGO_INITDB_ROOT_USERNAME:-admin}:${MONGO_INITDB_ROOT_PASSWORD:-change_me}@mongo:27017/${MONGO_DB:-personal_cloud}?authSource=admin
       PORT: ${API_PORT_INTERNAL:-3000}
       JWT_SECRET: ${JWT_SECRET}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-3600}
@@ -78,8 +71,8 @@ services:
       GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://localhost:${API_HOST_PORT:-6000}/auth/google/callback}
       GOOGLE_CONTACTS_REDIRECT_URI: ${GOOGLE_CONTACTS_REDIRECT_URI:-http://localhost:${API_HOST_PORT:-6000}/contacts/google/callback}
       GOOGLE_SCOPES: ${GOOGLE_SCOPES:-openid email profile https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/contacts.readonly https://www.googleapis.com/auth/gmail.modify}
-      REDIS_HOST: 127.0.0.1
-      REDIS_PORT: 6380
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
       REDIS_PASSWORD: ${REDIS_PASSWORD:-dev_redis_password_change_me}
       STORAGE_BACKEND: localfs
       LOCALFS_BASE_PATH: /data
@@ -124,7 +117,8 @@ services:
       CV_LINKEDIN_URL: ${CV_LINKEDIN_URL:-}
       CV_RESEARCHGATE_URL: ${CV_RESEARCHGATE_URL:-}
       CV_PDF_PATH: ${CV_PDF_PATH:-/assets/cv/Guillaume-Boileau-CV.pdf}
-    network_mode: host
+    ports:
+    - ${API_HOST_PORT:-6000}:${API_PORT_INTERNAL:-3000}
     volumes:
     - storage_data:/data
     - storage_disk1:/data/disk1
