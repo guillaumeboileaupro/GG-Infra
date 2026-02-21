@@ -236,6 +236,9 @@ services:
     - node
     - dist/worker.js
     environment:
+      JWT_SECRET: ${JWT_SECRET}
+      REFRESH_SECRET: ${REFRESH_SECRET}
+      SESSION_SECRET: ${SESSION_SECRET}
       REDIS_HOST: redis
       REDIS_PORT: '6379'
       REDIS_PASSWORD: ${REDIS_PASSWORD:-dev_redis_password_change_me}
