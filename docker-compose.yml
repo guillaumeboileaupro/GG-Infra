@@ -142,6 +142,10 @@ services:
       GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://localhost:${API_HOST_PORT:-6000}/auth/google/callback}
       GOOGLE_CONTACTS_REDIRECT_URI: ${GOOGLE_CONTACTS_REDIRECT_URI:-http://localhost:${API_HOST_PORT:-6000}/contacts/google/callback}
       GOOGLE_SCOPES: ${GOOGLE_SCOPES:-openid email profile https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/contacts.readonly https://www.googleapis.com/auth/gmail.modify}
+      LINKEDIN_CLIENT_ID: ${LINKEDIN_CLIENT_ID:-}
+      LINKEDIN_CLIENT_SECRET: ${LINKEDIN_CLIENT_SECRET:-}
+      LINKEDIN_REDIRECT_URI: ${LINKEDIN_REDIRECT_URI:-http://localhost:${API_HOST_PORT:-6000}/cv/linkedin/callback}
+      LINKEDIN_SCOPES: ${LINKEDIN_SCOPES:-openid,profile,email}
       STORAGE_BACKEND: localfs
       LOCALFS_BASE_PATH: /data
       STORAGE_ROOT: ${STORAGE_ROOT:-/data}
@@ -183,12 +187,17 @@ services:
       CV_AUTHOR_FIRST_NAME: ${CV_AUTHOR_FIRST_NAME:-}
       CV_AUTHOR_LAST_NAME: ${CV_AUTHOR_LAST_NAME:-}
       CV_GITHUB_USERNAME: ${CV_GITHUB_USERNAME:-}
+      CV_GITHUB_URL: ${CV_GITHUB_URL:-}
       GITHUB_API_TOKEN: ${GITHUB_API_TOKEN:-}
       HAL_API_BASE_URL: ${HAL_API_BASE_URL:-https://api.archives-ouvertes.fr}
       THESES_API_BASE_URL: ${THESES_API_BASE_URL:-https://theses.fr/api/v1}
       CV_LINKEDIN_URL: ${CV_LINKEDIN_URL:-}
       CV_RESEARCHGATE_URL: ${CV_RESEARCHGATE_URL:-}
+      CV_HAL_URL: ${CV_HAL_URL:-}
+      CV_THESES_URL: ${CV_THESES_URL:-}
       CV_PDF_PATH: ${CV_PDF_PATH:-/assets/cv/Guillaume-Boileau-CV.pdf}
+      CV_PROFILE_BROWSER_FETCH: ${CV_PROFILE_BROWSER_FETCH:-false}
+      CV_PROFILE_BROWSER_EXECUTABLE: ${CV_PROFILE_BROWSER_EXECUTABLE:-}
       DOCKER_HOST: ${DOCKER_HOST:-tcp://docker-proxy:2375}
     depends_on:
     - mongo

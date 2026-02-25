@@ -20,7 +20,7 @@ Le builder s'attend a ce que les repos soient clones au meme niveau :
 ```
 
 ## Demarrage local (HTTP)
-1) Copier `.env.example` en `.env` et ajuster les variables.
+1) Creer `.env` (non versionne) et ajuster les variables.
 2) Option recommandee: creer aussi `.env.local` (specifique machine locale).
 3) Ajouter les hostnames dans `/etc/hosts` :
 
@@ -91,7 +91,7 @@ Important:
 - Si IP dynamique: utiliser un DDNS (DuckDNS ou OVH DynHost). Aucun changement de code n'est requis.
 
 ## Deploiement prod OVH (HTTPS + Let's Encrypt)
-1) Copier `personal-cloud-infra/.env.prod.example` vers `personal-cloud-infra/.env.prod`.
+1) Creer `personal-cloud-infra/.env.prod` avec les valeurs de production.
 2) Renseigner au minimum:
 - `DOMAIN_BASE=gg-project.<tld>`
 - `ACME_EMAIL=adresse-valide@domaine`
@@ -167,6 +167,20 @@ make security-audit
 - Redis est disponible sur le reseau interne pour les queues/sessions.
 - Le worker `photos` genere les thumbnails via BullMQ et les stocke dans `/data/thumbnails`.
 - Mailu fournit SMTP/IMAP et Roundcube est expose via Traefik sur `mail.localhost`.
+
+## Redondance disques (anti-perte)
+- Volumes NAS utilises: `storage_disk1`, `storage_disk2`, `storage_data`.
+- Variables a renseigner dans `.env*`:
+  - `STORAGE_REDUNDANCY_ENABLED=true`
+  - `STORAGE_REDUNDANCY_PRIMARY_VOLUME=disk1`
+  - `STORAGE_REDUNDANCY_MIRROR_VOLUMES=disk2,local`
+  - `STORAGE_REDUNDANCY_MIN_DISKS=2` (active la redondance seulement si assez de disques detectes)
+- Commandes:
+  - `make storage-disks-detect` (detecte le nombre de disques/volumes disponibles)
+  - `make storage-redundancy-sync` (miroir actif primaire -> miroirs)
+  - `make storage-redundancy-verify` (controle d'integrite)
+  - `make storage-redundancy-repair target=disk1 source=disk2` (reconstruction d'un disque)
+  - `make storage-redundancy-cron` (sync periodique + verification nocturne)
 
 ## Config Mailu (dev)
 - Renseigner `MAILU_DOMAIN`, `MAILU_HOSTNAMES`, `MAILU_ADMIN_EMAIL`, `MAILU_ADMIN_PASSWORD` dans `.env`.
