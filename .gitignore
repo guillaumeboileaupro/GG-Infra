@@ -1,6 +1,5 @@
 .env
 .env.*
-!.env*.example
 .env.local
 .env.prod
 traefik/acme/acme.json
