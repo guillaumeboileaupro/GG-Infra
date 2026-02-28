@@ -119,6 +119,7 @@ services:
       APP_PUBLIC_URL: ${FRONTEND_BASE_URL:-http://localhost:4200}
       FRONTEND_BASE_URL: ${FRONTEND_BASE_URL:-http://localhost:4200}
       API_BASE_URL: ${API_BASE_URL:-http://localhost:6000}
+      BASE_URL: ${API_BASE_URL:-http://localhost:6000}
       FORCE_HTTPS: ${FORCE_HTTPS:-true}
       ENABLE_SECURITY_HEADERS: ${ENABLE_SECURITY_HEADERS:-true}
       ENABLE_SWAGGER_IN_PROD: ${ENABLE_SWAGGER_IN_PROD:-false}
@@ -139,6 +140,7 @@ services:
       RATE_LIMIT_CONTACT_MAX: ${RATE_LIMIT_CONTACT_MAX:-15}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_TOKEN_ENCRYPTION_SALT: ${GOOGLE_TOKEN_ENCRYPTION_SALT:-}
       GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://localhost:${API_HOST_PORT:-6000}/auth/google/callback}
       GOOGLE_CONTACTS_REDIRECT_URI: ${GOOGLE_CONTACTS_REDIRECT_URI:-http://localhost:${API_HOST_PORT:-6000}/contacts/google/callback}
       GOOGLE_SCOPES: ${GOOGLE_SCOPES:-openid email profile https://www.googleapis.com/auth/drive.metadata.readonly https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/contacts.readonly https://www.googleapis.com/auth/gmail.modify}
@@ -248,11 +250,16 @@ services:
       JWT_SECRET: ${JWT_SECRET}
       REFRESH_SECRET: ${REFRESH_SECRET}
       SESSION_SECRET: ${SESSION_SECRET}
+      MONGO_URI: mongodb://${MONGO_INITDB_ROOT_USERNAME}:${MONGO_INITDB_ROOT_PASSWORD}@mongo:27017/${MONGO_DB}?authSource=admin
       REDIS_HOST: redis
       REDIS_PORT: '6379'
       REDIS_PASSWORD: ${REDIS_PASSWORD:-dev_redis_password_change_me}
       LOCALFS_BASE_PATH: /data
       DOCKER_HOST: ${DOCKER_HOST:-tcp://docker-proxy:2375}
+      APP_PUBLIC_URL: ${FRONTEND_BASE_URL:-http://localhost:4200}
+      FRONTEND_BASE_URL: ${FRONTEND_BASE_URL:-http://localhost:4200}
+      API_BASE_URL: ${API_BASE_URL:-http://localhost:6000}
+      BASE_URL: ${API_BASE_URL:-http://localhost:6000}
     depends_on:
     - redis
     - docker-proxy
@@ -492,10 +499,10 @@ volumes:
 networks:
   traefik:
     name: ${COMPOSE_PROJECT_NAME:-gg-project}_traefik
+    external: true
   internal:
     name: ${COMPOSE_PROJECT_NAME:-gg-project}_internal
-    driver: bridge
-    driver_opts:
-      com.docker.network.bridge.enable_icc: 'true'
+    external: true
   mail:
     name: ${COMPOSE_PROJECT_NAME:-gg-project}_mail
+    external: true

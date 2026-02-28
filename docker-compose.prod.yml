@@ -22,7 +22,7 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - ./traefik/dynamic:/etc/traefik/dynamic:ro
-      - ./traefik/acme:/letsencrypt
+      - traefik_acme:/letsencrypt
     labels:
       - traefik.enable=true
       - traefik.http.routers.traefik.rule=Host(`traefik.${DOMAIN_BASE}`)
@@ -41,7 +41,7 @@ services:
       FRONTEND_BASE_URL: https://${DOMAIN_BASE}
       API_BASE_URL: https://api.${DOMAIN_BASE}
       CORS_ORIGIN: https://${DOMAIN_BASE}
-      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-https://${DOMAIN_BASE},https://api.${DOMAIN_BASE}}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-https://${DOMAIN_BASE},https://www.${DOMAIN_BASE},https://api.${DOMAIN_BASE}}
     labels:
       - traefik.enable=true
       - traefik.docker.network=${COMPOSE_PROJECT_NAME:-gg-project}_traefik
@@ -51,7 +51,7 @@ services:
       - traefik.http.routers.api.tls=true
       - traefik.http.routers.api.tls.certresolver=le
       - traefik.http.routers.api.middlewares=security-headers@file,api-ratelimit@file,req-inflight@file
-      - traefik.http.routers.api-on-root.rule=Host(`${DOMAIN_BASE}`) && PathPrefix(`/api`)
+      - traefik.http.routers.api-on-root.rule=(Host(`${DOMAIN_BASE}`) || Host(`www.${DOMAIN_BASE}`)) && PathPrefix(`/api`)
       - traefik.http.routers.api-on-root.entrypoints=websecure
       - traefik.http.routers.api-on-root.priority=110
       - traefik.http.routers.api-on-root.tls=true
@@ -73,7 +73,7 @@ services:
     labels:
       - traefik.enable=true
       - traefik.docker.network=${COMPOSE_PROJECT_NAME:-gg-project}_traefik
-      - traefik.http.routers.front.rule=Host(`${DOMAIN_BASE}`)
+      - traefik.http.routers.front.rule=Host(`${DOMAIN_BASE}`) || Host(`www.${DOMAIN_BASE}`)
       - traefik.http.routers.front.entrypoints=websecure
       - traefik.http.routers.front.priority=10
       - traefik.http.routers.front.tls=true
@@ -102,3 +102,6 @@ services:
       - traefik.http.routers.mail.tls=true
       - traefik.http.routers.mail.tls.certresolver=le
       - traefik.http.routers.mail.middlewares=security-headers@file,global-ratelimit@file,req-inflight@file
+
+volumes:
+  traefik_acme:
