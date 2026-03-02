@@ -29,6 +29,7 @@ services:
       - traefik.http.routers.traefik.entrypoints=websecure
       - traefik.http.routers.traefik.tls=true
       - traefik.http.routers.traefik.tls.certresolver=le
+      - traefik.http.routers.traefik.tls.options=default@file
       - traefik.http.routers.traefik.service=api@internal
       - traefik.http.routers.traefik.middlewares=${TRAEFIK_DASHBOARD_MIDDLEWARE:-traefik-auth@file},security-headers@file,global-ratelimit@file,req-inflight@file
 
@@ -37,6 +38,11 @@ services:
       NODE_ENV: production
       TRUST_PROXY: ${TRUST_PROXY:-true}
       FORCE_HTTPS: ${FORCE_HTTPS:-true}
+      STRICT_ORIGIN_CHECK: ${STRICT_ORIGIN_CHECK:-true}
+      REQUIRE_ADMIN_MFA: ${REQUIRE_ADMIN_MFA:-true}
+      SECURITY_ALERT_WINDOW_MS: ${SECURITY_ALERT_WINDOW_MS:-600000}
+      SECURITY_ALERT_THRESHOLD: ${SECURITY_ALERT_THRESHOLD:-8}
+      SECURITY_EVENTS_TTL_SEC: ${SECURITY_EVENTS_TTL_SEC:-15552000}
       APP_PUBLIC_URL: https://${DOMAIN_BASE}
       FRONTEND_BASE_URL: https://${DOMAIN_BASE}
       API_BASE_URL: https://api.${DOMAIN_BASE}
@@ -50,12 +56,14 @@ services:
       - traefik.http.routers.api.priority=100
       - traefik.http.routers.api.tls=true
       - traefik.http.routers.api.tls.certresolver=le
+      - traefik.http.routers.api.tls.options=default@file
       - traefik.http.routers.api.middlewares=security-headers@file,api-ratelimit@file,req-inflight@file
       - traefik.http.routers.api-on-root.rule=(Host(`${DOMAIN_BASE}`) || Host(`www.${DOMAIN_BASE}`)) && PathPrefix(`/api`)
       - traefik.http.routers.api-on-root.entrypoints=websecure
       - traefik.http.routers.api-on-root.priority=110
       - traefik.http.routers.api-on-root.tls=true
       - traefik.http.routers.api-on-root.tls.certresolver=le
+      - traefik.http.routers.api-on-root.tls.options=default@file
       - traefik.http.routers.api-on-root.middlewares=strip-api-prefix@file,security-headers@file,api-ratelimit@file,req-inflight@file
       - traefik.http.routers.api-on-root.service=api
       - traefik.http.services.api.loadbalancer.server.port=3000
@@ -78,6 +86,7 @@ services:
       - traefik.http.routers.front.priority=10
       - traefik.http.routers.front.tls=true
       - traefik.http.routers.front.tls.certresolver=le
+      - traefik.http.routers.front.tls.options=default@file
       - traefik.http.routers.front.middlewares=security-headers@file,global-ratelimit@file,req-inflight@file
       - traefik.http.services.front.loadbalancer.server.port=80
 
@@ -91,6 +100,7 @@ services:
       - traefik.http.routers.dozzle.entrypoints=websecure
       - traefik.http.routers.dozzle.tls=true
       - traefik.http.routers.dozzle.tls.certresolver=le
+      - traefik.http.routers.dozzle.tls.options=default@file
       - traefik.http.routers.dozzle.middlewares=traefik-auth@file,security-headers@file,global-ratelimit@file,req-inflight@file
       - traefik.http.services.dozzle.loadbalancer.server.port=8080
 
@@ -101,6 +111,7 @@ services:
       - traefik.http.routers.mail.entrypoints=websecure
       - traefik.http.routers.mail.tls=true
       - traefik.http.routers.mail.tls.certresolver=le
+      - traefik.http.routers.mail.tls.options=default@file
       - traefik.http.routers.mail.middlewares=security-headers@file,global-ratelimit@file,req-inflight@file
 
 volumes:

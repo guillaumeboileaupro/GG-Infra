@@ -155,7 +155,12 @@ Note IP publique / CG-NAT:
 
 ```
 make security-audit
+make domain-dns-check
+make network-exposure-check
 ```
+
+- En production, Traefik applique des options TLS strictes (`traefik/dynamic/tls-options.yml`)
+  sur tous les routeurs `websecure` (minimum TLS 1.2 + SNI strict).
 
 - Ne commitez pas votre `.env` ni de secrets.
 - Ne commitez pas `.env.local` ni `.env.prod`.
