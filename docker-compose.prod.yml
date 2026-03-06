@@ -90,6 +90,24 @@ services:
       - traefik.http.routers.front.middlewares=security-headers@file,global-ratelimit@file,req-inflight@file
       - traefik.http.services.front.loadbalancer.server.port=80
 
+  vaultwarden:
+    environment:
+      DOMAIN: https://vault.${DOMAIN_BASE}
+      SIGNUPS_ALLOWED: ${VAULTWARDEN_SIGNUPS_ALLOWED:-false}
+      INVITATIONS_ALLOWED: ${VAULTWARDEN_INVITATIONS_ALLOWED:-true}
+      DISABLE_ADMIN_TOKEN: ${VAULTWARDEN_DISABLE_ADMIN_TOKEN:-false}
+      ADMIN_TOKEN: ${VAULTWARDEN_ADMIN_TOKEN:-}
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME:-gg-project}_traefik
+      - traefik.http.routers.vaultwarden.rule=Host(`vault.${DOMAIN_BASE}`)
+      - traefik.http.routers.vaultwarden.entrypoints=websecure
+      - traefik.http.routers.vaultwarden.tls=true
+      - traefik.http.routers.vaultwarden.tls.certresolver=le
+      - traefik.http.routers.vaultwarden.tls.options=default@file
+      - traefik.http.routers.vaultwarden.middlewares=security-headers@file,global-ratelimit@file,req-inflight@file
+      - traefik.http.services.vaultwarden.loadbalancer.server.port=80
+
   dozzle:
     profiles:
       - ops
