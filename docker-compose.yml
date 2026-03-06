@@ -315,6 +315,41 @@ services:
     - traefik.http.routers.dozzle.entrypoints=web
     - traefik.http.services.dozzle.loadbalancer.server.port=8080
     - traefik.http.routers.dozzle.middlewares=${TRAEFIK_DASHBOARD_MIDDLEWARE:-},security-headers@file,global-ratelimit@file,req-inflight@file
+  vaultwarden:
+    image: vaultwarden/server:1.33.2
+    container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_vaultwarden
+    environment:
+      DOMAIN: ${VAULTWARDEN_DOMAIN:-http://${VAULTWARDEN_HOST_RULE:-vault.localhost}}
+      SIGNUPS_ALLOWED: ${VAULTWARDEN_SIGNUPS_ALLOWED:-false}
+      INVITATIONS_ALLOWED: ${VAULTWARDEN_INVITATIONS_ALLOWED:-true}
+      DISABLE_ADMIN_TOKEN: ${VAULTWARDEN_DISABLE_ADMIN_TOKEN:-true}
+      ADMIN_TOKEN: ${VAULTWARDEN_ADMIN_TOKEN:-}
+      WEBSOCKET_ENABLED: ${VAULTWARDEN_WEBSOCKET_ENABLED:-true}
+      ROCKET_PORT: 80
+      ROCKET_LOG: ${VAULTWARDEN_ROCKET_LOG:-critical}
+      LOG_FILE: /data/vaultwarden.log
+    volumes:
+    - vaultwarden_data:/data
+    restart: unless-stopped
+    security_opt:
+    - no-new-privileges:true
+    read_only: true
+    tmpfs:
+    - /tmp
+    cap_drop:
+    - ALL
+    pids_limit: 128
+    mem_limit: 512m
+    cpus: 1.00
+    networks:
+    - traefik
+    labels:
+    - traefik.enable=true
+    - traefik.docker.network=${COMPOSE_PROJECT_NAME:-gg-project}_traefik
+    - traefik.http.routers.vaultwarden.rule=Host(`${VAULTWARDEN_HOST_RULE:-vault.localhost}`)
+    - traefik.http.routers.vaultwarden.entrypoints=web
+    - traefik.http.services.vaultwarden.loadbalancer.server.port=80
+    - traefik.http.routers.vaultwarden.middlewares=security-headers@file,global-ratelimit@file,req-inflight@file
   mailu-front:
     image: ${MAILU_IMAGE_REGISTRY:-ghcr.io/mailu}/nginx:${MAILU_IMAGE_TAG:-2.0.1}
     container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_mailu_front
@@ -488,6 +523,9 @@ volumes:
     external: true
   storage_disk2:
     name: ${COMPOSE_PROJECT_NAME:-gg-project}_storage_disk2
+    external: true
+  vaultwarden_data:
+    name: ${COMPOSE_PROJECT_NAME:-gg-project}_vaultwarden_data
     external: true
   mail_data:
     name: ${COMPOSE_PROJECT_NAME:-gg-project}_mail_data

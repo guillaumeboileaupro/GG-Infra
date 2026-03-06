@@ -25,7 +25,7 @@ Le builder s'attend a ce que les repos soient clones au meme niveau :
 3) Ajouter les hostnames dans `/etc/hosts` :
 
 ```
-127.0.0.1 api.localhost app.localhost logs.localhost traefik.localhost mail.localhost
+127.0.0.1 api.localhost app.localhost logs.localhost traefik.localhost mail.localhost vault.localhost
 ```
 
 4) Lancer :
@@ -46,6 +46,7 @@ URLs locales :
 - http://logs.localhost
 - http://traefik.localhost
 - http://mail.localhost
+- http://localhost:8222 (Vaultwarden local direct)
 
 Le demarrage local via la racine du repo utilise explicitement:
 - `personal-cloud-infra/.env.local` si present
@@ -137,6 +138,7 @@ Freebox (quand le serveur maison sera pret):
 DNS OVH:
 - `gg-project.fr` -> IP publique domicile
 - `api.gg-project.fr` -> meme IP
+- `vault.gg-project.fr` -> meme IP (coffre mots de passe)
 
 Note IP publique / CG-NAT:
 - cette architecture suppose une IP joignable depuis internet
@@ -172,6 +174,36 @@ make network-exposure-check
 - Redis est disponible sur le reseau interne pour les queues/sessions.
 - Le worker `photos` genere les thumbnails via BullMQ et les stocke dans `/data/thumbnails`.
 - Mailu fournit SMTP/IMAP et Roundcube est expose via Traefik sur `mail.localhost`.
+- Vaultwarden (Bitwarden compatible) persiste via `vaultwarden_data`.
+
+## Password manager (Vaultwarden)
+
+Option recommandee maison: Vaultwarden self-host.
+
+Variables utiles (`.env.local` / `.env.prod`):
+- `VAULTWARDEN_DOMAIN` (URL publique du coffre)
+- `VAULTWARDEN_ADMIN_TOKEN` (token admin longue duree, 32+ chars)
+- `VAULTWARDEN_DISABLE_ADMIN_TOKEN` (`true` local par defaut, `false` recommande en prod)
+- `VAULTWARDEN_SIGNUPS_ALLOWED` (`false` recommande en prod)
+- `VAULTWARDEN_INVITATIONS_ALLOWED` (`true` recommande pour onboarding controle)
+
+Commandes:
+
+```bash
+# local
+make password-manager-up
+make password-manager-logs
+make password-manager-down
+
+# prod
+make password-manager-up-prod
+make password-manager-logs-prod
+make password-manager-down-prod
+```
+
+Routing:
+- local: acces direct `http://localhost:8222`
+- prod: `https://vault.${DOMAIN_BASE}`
 
 ## Redondance disques (anti-perte)
 - Volumes NAS utilises: `storage_disk1`, `storage_disk2`, `storage_data`.
