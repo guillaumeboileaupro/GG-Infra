@@ -385,6 +385,9 @@ services:
       DISABLE_ADMIN_TOKEN: ${VAULTWARDEN_DISABLE_ADMIN_TOKEN:-true}
       ADMIN_TOKEN: ${VAULTWARDEN_ADMIN_TOKEN:-}
       WEBSOCKET_ENABLED: ${VAULTWARDEN_WEBSOCKET_ENABLED:-true}
+      WEBAUTHN_RP_ID: ${VAULTWARDEN_WEBAUTHN_RP_ID:-localhost}
+      WEBAUTHN_RP_NAME: ${VAULTWARDEN_WEBAUTHN_RP_NAME:-GG-Project Password Manager}
+      WEBAUTHN_ORIGIN: ${VAULTWARDEN_WEBAUTHN_RP_ORIGIN:-http://localhost:${VAULTWARDEN_HOST_PORT:-8222}}
       ROCKET_PORT: 80
       ROCKET_LOG: ${VAULTWARDEN_ROCKET_LOG:-critical}
       LOG_FILE: /data/vaultwarden.log
@@ -401,7 +404,7 @@ services:
     ports:
     - ${VAULTWARDEN_BIND:-127.0.0.1}:${VAULTWARDEN_HOST_PORT:-8222}:80
     networks:
-    - local
+    - vault
   dozzle:
     image: amir20/dozzle:latest
     container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_dozzle
@@ -426,6 +429,9 @@ services:
 networks:
   local:
     name: ${COMPOSE_PROJECT_NAME:-gg-project}_local
+    external: true
+  vault:
+    name: ${COMPOSE_PROJECT_NAME:-gg-project}_vault
     external: true
 volumes:
   mongo_data:
