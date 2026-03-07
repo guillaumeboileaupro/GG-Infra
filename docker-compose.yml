@@ -26,6 +26,7 @@ services:
     pids_limit: 128
     networks:
     - traefik
+    - vault
     labels:
     - traefik.enable=true
     - traefik.http.routers.traefik.rule=Host(`${TRAEFIK_HOST_RULE:-traefik.localhost}`)
@@ -325,6 +326,9 @@ services:
       DISABLE_ADMIN_TOKEN: ${VAULTWARDEN_DISABLE_ADMIN_TOKEN:-true}
       ADMIN_TOKEN: ${VAULTWARDEN_ADMIN_TOKEN:-}
       WEBSOCKET_ENABLED: ${VAULTWARDEN_WEBSOCKET_ENABLED:-true}
+      WEBAUTHN_RP_ID: ${VAULTWARDEN_WEBAUTHN_RP_ID:-${VAULTWARDEN_HOST_RULE:-vault.localhost}}
+      WEBAUTHN_RP_NAME: ${VAULTWARDEN_WEBAUTHN_RP_NAME:-GG-Project Password Manager}
+      WEBAUTHN_ORIGIN: ${VAULTWARDEN_WEBAUTHN_RP_ORIGIN:-http://${VAULTWARDEN_HOST_RULE:-vault.localhost}}
       ROCKET_PORT: 80
       ROCKET_LOG: ${VAULTWARDEN_ROCKET_LOG:-critical}
       LOG_FILE: /data/vaultwarden.log
@@ -342,14 +346,14 @@ services:
     mem_limit: 512m
     cpus: 1.00
     networks:
-    - traefik
+    - vault
     labels:
     - traefik.enable=true
-    - traefik.docker.network=${COMPOSE_PROJECT_NAME:-gg-project}_traefik
+    - traefik.docker.network=${COMPOSE_PROJECT_NAME:-gg-project}_vault
     - traefik.http.routers.vaultwarden.rule=Host(`${VAULTWARDEN_HOST_RULE:-vault.localhost}`)
     - traefik.http.routers.vaultwarden.entrypoints=web
     - traefik.http.services.vaultwarden.loadbalancer.server.port=80
-    - traefik.http.routers.vaultwarden.middlewares=security-headers@file,global-ratelimit@file,req-inflight@file
+    - traefik.http.routers.vaultwarden.middlewares=security-headers@file,vault-auth-ratelimit@file,global-ratelimit@file,req-inflight@file
   mailu-front:
     image: ${MAILU_IMAGE_REGISTRY:-ghcr.io/mailu}/nginx:${MAILU_IMAGE_TAG:-2.0.1}
     container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_mailu_front
@@ -542,6 +546,9 @@ volumes:
 networks:
   traefik:
     name: ${COMPOSE_PROJECT_NAME:-gg-project}_traefik
+    external: true
+  vault:
+    name: ${COMPOSE_PROJECT_NAME:-gg-project}_vault
     external: true
   internal:
     name: ${COMPOSE_PROJECT_NAME:-gg-project}_internal

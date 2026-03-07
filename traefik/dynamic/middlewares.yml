@@ -29,6 +29,11 @@ http:
         average: 60
         burst: 120
         period: 1s
+    vault-auth-ratelimit:
+      rateLimit:
+        average: 20
+        burst: 40
+        period: 1s
     req-inflight:
       inFlightReq:
         amount: 120

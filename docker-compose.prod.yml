@@ -97,15 +97,18 @@ services:
       INVITATIONS_ALLOWED: ${VAULTWARDEN_INVITATIONS_ALLOWED:-true}
       DISABLE_ADMIN_TOKEN: ${VAULTWARDEN_DISABLE_ADMIN_TOKEN:-false}
       ADMIN_TOKEN: ${VAULTWARDEN_ADMIN_TOKEN:-}
+      WEBAUTHN_RP_ID: ${VAULTWARDEN_WEBAUTHN_RP_ID:-vault.${DOMAIN_BASE}}
+      WEBAUTHN_RP_NAME: ${VAULTWARDEN_WEBAUTHN_RP_NAME:-GG-Project Password Manager}
+      WEBAUTHN_ORIGIN: ${VAULTWARDEN_WEBAUTHN_RP_ORIGIN:-https://vault.${DOMAIN_BASE}}
     labels:
       - traefik.enable=true
-      - traefik.docker.network=${COMPOSE_PROJECT_NAME:-gg-project}_traefik
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME:-gg-project}_vault
       - traefik.http.routers.vaultwarden.rule=Host(`vault.${DOMAIN_BASE}`)
       - traefik.http.routers.vaultwarden.entrypoints=websecure
       - traefik.http.routers.vaultwarden.tls=true
       - traefik.http.routers.vaultwarden.tls.certresolver=le
       - traefik.http.routers.vaultwarden.tls.options=default@file
-      - traefik.http.routers.vaultwarden.middlewares=security-headers@file,global-ratelimit@file,req-inflight@file
+      - traefik.http.routers.vaultwarden.middlewares=security-headers@file,vault-auth-ratelimit@file,global-ratelimit@file,req-inflight@file
       - traefik.http.services.vaultwarden.loadbalancer.server.port=80
 
   dozzle:

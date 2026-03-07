@@ -186,6 +186,9 @@ Variables utiles (`.env.local` / `.env.prod`):
 - `VAULTWARDEN_DISABLE_ADMIN_TOKEN` (`true` local par defaut, `false` recommande en prod)
 - `VAULTWARDEN_SIGNUPS_ALLOWED` (`false` recommande en prod)
 - `VAULTWARDEN_INVITATIONS_ALLOWED` (`true` recommande pour onboarding controle)
+- `VAULTWARDEN_WEBAUTHN_RP_ID` (passkeys/WebAuthn RP ID)
+- `VAULTWARDEN_WEBAUTHN_RP_NAME` (label passkeys)
+- `VAULTWARDEN_WEBAUTHN_RP_ORIGIN` (origin WebAuthn, ex: `https://vault.<domain>`)
 
 Commandes:
 
@@ -199,11 +202,26 @@ make password-manager-down
 make password-manager-up-prod
 make password-manager-logs-prod
 make password-manager-down-prod
+
+# hardening
+make password-manager-policy-audit
+make password-manager-backup-key-init
+make password-manager-backup-encrypted
+make password-manager-backup-cron
+make password-manager-restore-test
+make password-manager-restore-cron
+make password-manager-monitor
+make password-manager-monitor-cron
+make password-manager-fail2ban
+make password-manager-rotate-secrets
+make password-manager-admin-review
+make password-manager-admin-review-cron
 ```
 
 Routing:
 - local: acces direct `http://localhost:8222`
 - prod: `https://vault.${DOMAIN_BASE}`
+- reseau isole coffre: `${COMPOSE_PROJECT_NAME}_vault`
 
 ## Redondance disques (anti-perte)
 - Volumes NAS utilises: `storage_disk1`, `storage_disk2`, `storage_data`.
