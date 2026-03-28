@@ -9,8 +9,6 @@ services:
     - -lc
     - mkdir -p /data /data/disk1 /data/disk2 && chown -R 1001:1001 /data && chmod -R u+rwX,g+rwX /data
     restart: "no"
-    security_opt:
-    - no-new-privileges:true
     cap_drop:
     - ALL
     cap_add:
@@ -104,8 +102,6 @@ services:
     volumes:
     - /var/run/docker.sock:/var/run/docker.sock:ro
     restart: unless-stopped
-    security_opt:
-    - no-new-privileges:true
     cap_drop:
     - ALL
     pids_limit: 64
@@ -131,8 +127,6 @@ services:
     read_only: true
     tmpfs:
     - /tmp
-    security_opt:
-    - no-new-privileges:true
     cap_drop:
     - ALL
     pids_limit: 128
@@ -283,8 +277,6 @@ services:
     tmpfs:
     - /tmp
     - /var/tmp
-    security_opt:
-    - no-new-privileges:true
     cap_drop:
     - ALL
     pids_limit: 256
@@ -332,8 +324,6 @@ services:
     tmpfs:
     - /tmp
     - /var/tmp
-    security_opt:
-    - no-new-privileges:true
     cap_drop:
     - ALL
     pids_limit: 128
@@ -366,8 +356,6 @@ services:
     depends_on:
     - api
     restart: unless-stopped
-    security_opt:
-    - no-new-privileges:true
     cap_drop:
     - ALL
     pids_limit: 256
@@ -397,10 +385,6 @@ services:
       ROCKET_LOG: ${VAULTWARDEN_ROCKET_LOG:-critical}
       LOG_FILE: /data/vaultwarden.log
     restart: unless-stopped
-    security_opt:
-    - no-new-privileges:true
-    cap_drop:
-    - ALL
     pids_limit: 128
     mem_limit: 512m
     cpus: 1.00
@@ -415,8 +399,6 @@ services:
     container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_dozzle
     volumes:
     - /var/run/docker.sock:/var/run/docker.sock:ro
-    security_opt:
-    - no-new-privileges:true
     read_only: true
     tmpfs:
     - /tmp
