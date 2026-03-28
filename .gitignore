@@ -1,2 +1,5 @@
 traefik/acme/acme.json
 certs/pwa-local/
+.env
+.env.local
+.env.prod
