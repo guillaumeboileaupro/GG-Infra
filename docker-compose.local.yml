@@ -261,8 +261,6 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-      photo-ai:
-        condition: service_started
       docker-proxy:
         condition: service_started
     healthcheck:
@@ -422,7 +420,7 @@ networks:
     external: true
 volumes:
   mongo_data:
-    name: ${COMPOSE_PROJECT_NAME:-gg-project}_mongo_data
+    name: ${MONGO_VOLUME_NAME}
     external: true
   storage_data:
     name: ${COMPOSE_PROJECT_NAME:-gg-project}_storage_data
