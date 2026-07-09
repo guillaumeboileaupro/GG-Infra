@@ -91,6 +91,8 @@ services:
       - traefik.http.services.front.loadbalancer.server.port=80
 
   vaultwarden:
+    profiles:
+      - vault
     environment:
       DOMAIN: https://vault.${DOMAIN_BASE}
       SIGNUPS_ALLOWED: ${VAULTWARDEN_SIGNUPS_ALLOWED:-false}

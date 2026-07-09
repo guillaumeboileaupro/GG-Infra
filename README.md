@@ -112,6 +112,15 @@ Important:
 make up-prod
 ```
 
+Vaultwarden n'est plus lance par defaut dans cette pile prod.
+Pour l'activer explicitement :
+
+```bash
+make password-manager-up-prod
+# ou
+COMPOSE_PROFILES=vault make up-prod
+```
+
 Routing choisi en production (URL unique):
 - Frontend: `https://gg-project.<tld>`
 - API principale: `https://api.gg-project.<tld>` (host-based)
@@ -125,6 +134,7 @@ Effets prod:
 
 Le mode prod est declenche uniquement via `make up-prod`.
 Le mode local (`make up`) reste en HTTP pour ne pas casser le developpement.
+Le coffre Vaultwarden fait exception : en prod il passe derriere le profil Compose `vault`.
 
 ## Self-hosting avec Freebox (preparation)
 
