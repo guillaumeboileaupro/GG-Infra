@@ -185,8 +185,8 @@ Option recommandee maison: Vaultwarden self-host.
 
 Variables utiles (`.env.local` / `.env.prod`):
 - `VAULTWARDEN_DOMAIN` (URL publique du coffre)
-- `VAULTWARDEN_ADMIN_TOKEN` (token admin longue duree, 32+ chars)
-- `VAULTWARDEN_DISABLE_ADMIN_TOKEN` (`true` local par defaut, `false` recommande en prod)
+- `VAULTWARDEN_ADMIN_TOKEN` (token admin longue duree, 32+ chars, uniquement si la console admin est explicitement activee)
+- `VAULTWARDEN_DISABLE_ADMIN_TOKEN` (`true` recommande en prod tant que la console admin n'est pas necessaire)
 - `VAULTWARDEN_SIGNUPS_ALLOWED` (`false` recommande en prod)
 - `VAULTWARDEN_INVITATIONS_ALLOWED` (`true` recommande pour onboarding controle)
 - `VAULTWARDEN_WEBAUTHN_RP_ID` (passkeys/WebAuthn RP ID)
