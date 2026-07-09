@@ -161,6 +161,9 @@ make domain-dns-check
 make network-exposure-check
 ```
 
+- Verification prod centralisee:
+  - [docs/security/NETWORK_PROD_VERIFICATION.md](/home/gboileau/GG-Project/docs/security/NETWORK_PROD_VERIFICATION.md)
+
 - En production, Traefik applique des options TLS strictes (`traefik/dynamic/tls-options.yml`)
   sur tous les routeurs `websecure` (minimum TLS 1.2 + SNI strict).
 
