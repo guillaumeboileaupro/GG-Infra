@@ -1,4 +1,6 @@
 services:
+# Archived backup stack.
+# Keep only for manual reference; do not relax security below the main stack baseline.
   traefik:
     image: traefik:v3.0
     container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_traefik
@@ -42,7 +44,7 @@ services:
   redis:
     image: redis:7-alpine
     container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_redis
-    command: ["redis-server", "--bind", "0.0.0.0", "--protected-mode", "no"]
+    command: ["redis-server", "--bind", "0.0.0.0", "--protected-mode", "yes"]
     #ports:
     #  - "6381:6379"
     networks:
@@ -113,7 +115,7 @@ services:
     image: amir20/dozzle:latest
     container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_dozzle
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
+      - /var/run/docker.sock:/var/run/docker.sock:ro
     environment:
       DOZZLE_LEVEL: info
       DOZZLE_TAILSIZE: 300

@@ -1,4 +1,6 @@
 services:
+# Archived backup stack.
+# Keep only for manual reference; do not relax security below the main stack baseline.
   mongo:
     image: mongo:7
     container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_mongo
@@ -9,13 +11,19 @@ services:
       MONGO_INITDB_DATABASE: ${MONGO_DB:-personal_cloud}
     volumes:
       - mongo_data:/data/db
-    network_mode: host
+    ports:
+      - "127.0.0.1:27019:27019"
+    networks:
+      - local
 
   redis:
     image: redis:7-alpine
     container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_redis
-    command: ["redis-server", "--bind", "0.0.0.0", "--port", "6380", "--protected-mode", "no"]
-    network_mode: host
+    command: ["redis-server", "--bind", "0.0.0.0", "--port", "6380", "--protected-mode", "yes"]
+    ports:
+      - "127.0.0.1:6380:6380"
+    networks:
+      - local
 
   api:
     build:
@@ -26,19 +34,26 @@ services:
       - mongo
       - redis
     environment:
-      MONGO_URI: mongodb://${MONGO_INITDB_ROOT_USERNAME:-admin}:${MONGO_INITDB_ROOT_PASSWORD:-change_me}@127.0.0.1:27019/${MONGO_DB:-personal_cloud}?authSource=admin
+      MONGO_URI: mongodb://${MONGO_INITDB_ROOT_USERNAME:-admin}:${MONGO_INITDB_ROOT_PASSWORD:-change_me}@mongo:27019/${MONGO_DB:-personal_cloud}?authSource=admin
       PORT: ${API_PORT_INTERNAL:-3000}
       JWT_SECRET: ${JWT_SECRET:-change_me}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-3600}
       REFRESH_SECRET: ${REFRESH_SECRET:-change_me}
       REFRESH_EXPIRES_IN: ${REFRESH_EXPIRES_IN:-604800}
-      REDIS_HOST: 127.0.0.1
+      REDIS_HOST: redis
       REDIS_PORT: 6380
       STORAGE_BACKEND: localfs
       LOCALFS_BASE_PATH: /data
-    network_mode: host
+    ports:
+      - "127.0.0.1:${API_PORT_INTERNAL:-3000}:${API_PORT_INTERNAL:-3000}"
+    networks:
+      - local
     volumes:
       - storage_data:/data
+
+networks:
+  local:
+    name: ${COMPOSE_PROJECT_NAME:-gg-project}_backup_local
 
 volumes:
   mongo_data:

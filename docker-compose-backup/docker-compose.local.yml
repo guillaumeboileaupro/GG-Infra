@@ -1,4 +1,6 @@
 name: ${COMPOSE_PROJECT_NAME:-gg-project}
+# Archived backup stack.
+# Keep only for manual reference; do not relax security below the main stack baseline.
 
 services:
   mongo:
@@ -11,7 +13,7 @@ services:
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:-change_me}
       MONGO_INITDB_DATABASE: ${MONGO_DB:-personal_cloud}
     ports:
-      - "27019:27017"
+      - "127.0.0.1:27019:27017"
     volumes:
       - mongo_data:/data/db
     healthcheck:
@@ -28,9 +30,9 @@ services:
     image: redis:7-alpine
     hostname: redis
     container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_redis
-    command: ["redis-server", "--bind", "0.0.0.0", "--protected-mode", "no"]
+    command: ["redis-server", "--bind", "0.0.0.0", "--protected-mode", "yes"]
     ports:
-      - "6381:6379"
+      - "127.0.0.1:6381:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
@@ -48,15 +50,15 @@ services:
     container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_api
     user: root
     environment:
-      MONGO_URI: ${MONGO_URI:-mongodb://${MONGO_INITDB_ROOT_USERNAME:-admin}:${MONGO_INITDB_ROOT_PASSWORD:-change_me}@127.0.0.1:27019/${MONGO_DB:-personal_cloud}?authSource=admin}
+      MONGO_URI: ${MONGO_URI:-mongodb://${MONGO_INITDB_ROOT_USERNAME:-admin}:${MONGO_INITDB_ROOT_PASSWORD:-change_me}@mongo:27017/${MONGO_DB:-personal_cloud}?authSource=admin}
       PORT: "6000"
       JWT_SECRET: ${JWT_SECRET}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN}
       REFRESH_SECRET: ${REFRESH_SECRET}
       REFRESH_EXPIRES_IN: ${REFRESH_EXPIRES_IN}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:4200}
-      REDIS_HOST: 127.0.0.1
-      REDIS_PORT: "6381"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
       STORAGE_BACKEND: localfs
       LOCALFS_BASE_PATH: /data
       SKIP_DOTENV: "1"
@@ -73,7 +75,12 @@ services:
     restart: "no"
     volumes:
       - storage_data:/data
-    network_mode: host
+    ports:
+      - "127.0.0.1:6000:6000"
+    networks:
+      local:
+        aliases:
+          - api
 
   worker:
     build:
@@ -85,8 +92,8 @@ services:
     environment:
       JWT_SECRET: ${JWT_SECRET}
       REFRESH_SECRET: ${REFRESH_SECRET}
-      REDIS_HOST: 127.0.0.1
-      REDIS_PORT: "6381"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
       LOCALFS_BASE_PATH: /data
       SKIP_DOTENV: "1"
     depends_on:
@@ -95,18 +102,21 @@ services:
     restart: "no"
     volumes:
       - storage_data:/data
-    network_mode: host
+    networks:
+      local:
+        aliases:
+          - worker
 
   dozzle:
     image: amir20/dozzle:latest
     container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_dozzle
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
+      - /var/run/docker.sock:/var/run/docker.sock:ro
     environment:
       DOZZLE_LEVEL: info
       DOZZLE_TAILSIZE: 300
     ports:
-      - "${DOZZLE_PORT:-8080}:8080"
+      - "127.0.0.1:${DOZZLE_PORT:-8080}:8080"
     restart: unless-stopped
     networks:
       - local
