@@ -23,7 +23,6 @@ services:
       STREAMLIT_BROWSER_GATHER_USAGE_STATS: "false"
     volumes:
       - ${CV_AGENT_SOURCE_DIR:-../cv-agent}:/app
-      - cv_agent_data:/app/data
     networks:
       - traefik
     security_opt:
@@ -40,6 +39,3 @@ services:
       traefik.http.routers.cv-agent.entrypoints: web
       traefik.http.routers.cv-agent.middlewares: ${CV_AGENT_MIDDLEWARE:-traefik-auth@file},security-headers@file,global-ratelimit@file,req-inflight@file
       traefik.http.services.cv-agent.loadbalancer.server.port: "8501"
-
-volumes:
-  cv_agent_data:
