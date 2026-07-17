@@ -7,8 +7,10 @@ services:
       dockerfile: personal-cloud-infra/cv-agent.Dockerfile
     container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_cv_agent
     restart: unless-stopped
+    user: ${CV_AGENT_UID:-1000}:${CV_AGENT_GID:-1000}
     working_dir: /app
     environment:
+      HOME: /tmp/cv-agent-home
       CV_AGENT_PROVIDER: ${CV_AGENT_PROVIDER:-gemini}
       CV_AGENT_MODEL: ${CV_AGENT_MODEL:-gemini-3.5-flash}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
