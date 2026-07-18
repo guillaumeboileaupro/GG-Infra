@@ -1,0 +1,4 @@
+services:
+  cv-agent:
+    networks:
+      - local
