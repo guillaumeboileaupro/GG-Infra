@@ -1,6 +1,0 @@
-services:
-  api:
-    environment:
-      CV_AGENT_API_URL: ${CV_AGENT_API_URL:-}
-      CV_AGENT_API_KEY: ${CV_AGENT_API_KEY:-}
-      CV_AGENT_MODEL: ${CV_AGENT_MODEL:-}
