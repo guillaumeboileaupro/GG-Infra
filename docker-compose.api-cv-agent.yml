@@ -28,8 +28,6 @@ services:
     volumes:
       - cv_agent_data:/app/data
       - cv_agent_previews:/app/applications/_agent_preview
-    networks:
-      - local
     security_opt:
       - no-new-privileges:true
     cap_drop:
