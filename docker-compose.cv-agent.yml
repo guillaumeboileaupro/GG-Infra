@@ -1,0 +1,5 @@
+services:
+  api:
+    extends:
+      file: docker-compose.api-cv-agent.yml
+      service: api
