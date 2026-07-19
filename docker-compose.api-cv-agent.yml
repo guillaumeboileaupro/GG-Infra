@@ -3,6 +3,8 @@ services:
     environment:
       CV_AGENT_PROVIDER: ${CV_AGENT_PROVIDER:-gemini}
       CV_AGENT_MODEL: ${CV_AGENT_MODEL:-gemini-3.5-flash}
+      CV_AGENT_OWNER_EMAIL: ${CV_AGENT_OWNER_EMAIL:-guillaume.boileaupro@gmail.com}
+      CV_AGENT_SOURCE_ROOT: /cv-agent-source
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
@@ -10,3 +12,5 @@ services:
       MISTRAL_API_KEY: ${MISTRAL_API_KEY:-}
       GITHUB_MODELS_TOKEN: ${GITHUB_MODELS_TOKEN:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    volumes:
+      - ${CV_AGENT_SOURCE_DIR:-../CV}:/cv-agent-source:ro
