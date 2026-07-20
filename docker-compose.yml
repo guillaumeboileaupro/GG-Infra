@@ -95,7 +95,7 @@ services:
   api:
     build:
       context: ..
-      dockerfile: personal-cloud-api/Dockerfile
+      dockerfile: GG-API/Dockerfile
     container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_api
     environment:
       PORT: '3000'
@@ -157,7 +157,7 @@ services:
       STORAGE_BACKEND: localfs
       LOCALFS_BASE_PATH: /data
       STORAGE_ROOT: ${STORAGE_ROOT:-/data}
-      UPLOAD_TMP_DIR: ${UPLOAD_TMP_DIR:-/tmp/personal-cloud-uploads}
+      UPLOAD_TMP_DIR: ${UPLOAD_TMP_DIR:-/tmp/gg-project-uploads}
       STORAGE_VOLUMES: ${STORAGE_VOLUMES:-[{"id":"disk1","label":"Disque 1","mountPath":"/data/disk1","isDefault":true,"storageType":"nas"},{"id":"disk2","label":"Disque 2","mountPath":"/data/disk2","isDefault":false,"storageType":"nas"},{"id":"local","label":"Local","mountPath":"/data","isDefault":false,"storageType":"local"}]}
       FILES_MAX_UPLOAD_BYTES: ${FILES_MAX_UPLOAD_BYTES:-104857600}
       FILES_ALLOWED_MIME_TYPES: ${FILES_ALLOWED_MIME_TYPES:-}
@@ -252,7 +252,7 @@ services:
   worker:
     build:
       context: ..
-      dockerfile: personal-cloud-api/Dockerfile
+      dockerfile: GG-API/Dockerfile
     container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_worker
     command:
     - node

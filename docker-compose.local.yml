@@ -33,7 +33,7 @@ services:
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:-admin}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:-change_me}
-      MONGO_INITDB_DATABASE: ${MONGO_DB:-personal_cloud}
+      MONGO_INITDB_DATABASE: ${MONGO_DB:-gg_project}
     ports:
     - ${MONGO_BIND:-127.0.0.1}:${MONGO_HOST_PORT:-27021}:27017
     volumes:
@@ -111,7 +111,7 @@ services:
         - docker-proxy
   photo-ai:
     build:
-      context: ../personal-cloud-ai
+      context: ../GG-AI
       dockerfile: Dockerfile
     container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_photo_ai
     restart: unless-stopped
@@ -139,11 +139,11 @@ services:
   api:
     build:
       context: ..
-      dockerfile: personal-cloud-api/Dockerfile
+      dockerfile: GG-API/Dockerfile
     container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_api
     environment:
       NODE_ENV: ${NODE_ENV:-local}
-      MONGO_URI: mongodb://${MONGO_INITDB_ROOT_USERNAME:-admin}:${MONGO_INITDB_ROOT_PASSWORD:-change_me}@mongo:27017/${MONGO_DB:-personal_cloud}?authSource=admin
+      MONGO_URI: mongodb://${MONGO_INITDB_ROOT_USERNAME:-admin}:${MONGO_INITDB_ROOT_PASSWORD:-change_me}@mongo:27017/${MONGO_DB:-gg_project}?authSource=admin
       PORT: ${API_PORT_INTERNAL:-3000}
       JWT_SECRET: ${JWT_SECRET}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-15m}
@@ -198,7 +198,7 @@ services:
       STORAGE_BACKEND: localfs
       LOCALFS_BASE_PATH: /data
       STORAGE_ROOT: ${STORAGE_ROOT:-/data}
-      UPLOAD_TMP_DIR: ${UPLOAD_TMP_DIR:-/tmp/personal-cloud-uploads}
+      UPLOAD_TMP_DIR: ${UPLOAD_TMP_DIR:-/tmp/gg-project-uploads}
       STORAGE_VOLUMES: ${STORAGE_VOLUMES:-[{"id":"disk1","label":"Disque 1","mountPath":"/data/disk1","isDefault":true,"storageType":"nas"},{"id":"disk2","label":"Disque 2","mountPath":"/data/disk2","isDefault":false,"storageType":"nas"},{"id":"local","label":"Local","mountPath":"/data","isDefault":false,"storageType":"local"}]}
       FILES_MAX_UPLOAD_BYTES: ${FILES_MAX_UPLOAD_BYTES:-104857600}
       FILES_ALLOWED_MIME_TYPES: ${FILES_ALLOWED_MIME_TYPES:-}
@@ -252,7 +252,7 @@ services:
       CV_PROFILE_BROWSER_FETCH: ${CV_PROFILE_BROWSER_FETCH:-false}
       CV_PROFILE_BROWSER_EXECUTABLE: ${CV_PROFILE_BROWSER_EXECUTABLE:-}
       SKIP_DOTENV: '1'
-      MONGO_URL: mongodb://${MONGO_INITDB_ROOT_USERNAME:-admin}:${MONGO_INITDB_ROOT_PASSWORD:-change_me}@mongo:27017/${MONGO_DB:-personal_cloud}?authSource=admin
+      MONGO_URL: mongodb://${MONGO_INITDB_ROOT_USERNAME:-admin}:${MONGO_INITDB_ROOT_PASSWORD:-change_me}@mongo:27017/${MONGO_DB:-gg_project}?authSource=admin
       DOCKER_HOST: ${DOCKER_HOST:-tcp://docker-proxy:2375}
     depends_on:
       storage-perms:
@@ -285,7 +285,7 @@ services:
     - storage_disk1:/data/disk1
     - storage_disk2:/data/disk2
     - ../scripts:/workspace/scripts:ro
-    - ../personal-cloud-infra:/workspace/personal-cloud-infra:ro
+    - ../GG-Infra:/workspace/GG-Infra:ro
     ports:
     - ${API_BIND:-127.0.0.1}:${API_HOST_PORT:-6000}:3000
     networks:
@@ -294,7 +294,7 @@ services:
   worker:
     build:
       context: ..
-      dockerfile: personal-cloud-api/Dockerfile
+      dockerfile: GG-API/Dockerfile
     container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_worker
     command:
     - node
@@ -341,7 +341,7 @@ services:
     profiles:
     - front
     user: ${FRONT_UID:-1000}:${FRONT_GID:-1000}
-    working_dir: /workspace/personal-cloud-front
+    working_dir: /workspace/GG-Front
     command:
     - sh
     - -lc
@@ -360,8 +360,8 @@ services:
     mem_limit: 1024m
     cpus: 1.50
     volumes:
-    - ../personal-cloud-front:/workspace/personal-cloud-front
-    - ../personal-cloud-front/node_modules:/workspace/personal-cloud-front/node_modules
+    - ../GG-Front:/workspace/GG-Front
+    - ../GG-Front/node_modules:/workspace/GG-Front/node_modules
     ports:
     - ${FRONT_BIND:-127.0.0.1}:${FRONT_PORT:-4200}:4200
     networks:

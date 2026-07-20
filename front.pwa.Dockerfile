@@ -4,13 +4,13 @@ FROM node:20-alpine AS build
 
 WORKDIR /app
 
-COPY personal-cloud-front/package*.json personal-cloud-front/
-RUN cd personal-cloud-front && npm ci
+COPY GG-Front/package*.json GG-Front/
+RUN cd GG-Front && npm ci
 
-COPY personal-cloud-front personal-cloud-front
-RUN cd personal-cloud-front && npm run build -- --configuration production
+COPY GG-Front GG-Front
+RUN cd GG-Front && npm run build -- --configuration production
 
 FROM nginx:1.25-alpine
 
-COPY personal-cloud-infra/nginx/pwa-local.conf /etc/nginx/conf.d/default.conf
-COPY --from=build /app/personal-cloud-front/dist/personal-cloud-front/browser/ /usr/share/nginx/html/
+COPY GG-Infra/nginx/pwa-local.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/GG-Front/dist/GG-Front/browser/ /usr/share/nginx/html/

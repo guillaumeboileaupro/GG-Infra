@@ -8,7 +8,7 @@ services:
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:-admin}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:-change_me}
-      MONGO_INITDB_DATABASE: ${MONGO_DB:-personal_cloud}
+      MONGO_INITDB_DATABASE: ${MONGO_DB:-gg_project}
     volumes:
     - mongo_data:/data/db
   redis:
@@ -25,13 +25,13 @@ services:
   api:
     build:
       context: ..
-      dockerfile: personal-cloud-api/Dockerfile
+      dockerfile: GG-API/Dockerfile
     container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_api
     depends_on:
     - mongo
     - redis
     environment:
-      MONGO_URI: mongodb://${MONGO_INITDB_ROOT_USERNAME:-admin}:${MONGO_INITDB_ROOT_PASSWORD:-change_me}@mongo:27017/${MONGO_DB:-personal_cloud}?authSource=admin
+      MONGO_URI: mongodb://${MONGO_INITDB_ROOT_USERNAME:-admin}:${MONGO_INITDB_ROOT_PASSWORD:-change_me}@mongo:27017/${MONGO_DB:-gg_project}?authSource=admin
       PORT: ${API_PORT_INTERNAL:-3000}
       JWT_SECRET: ${JWT_SECRET}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-3600}
@@ -77,7 +77,7 @@ services:
       STORAGE_BACKEND: localfs
       LOCALFS_BASE_PATH: /data
       STORAGE_ROOT: ${STORAGE_ROOT:-/data}
-      UPLOAD_TMP_DIR: ${UPLOAD_TMP_DIR:-/tmp/personal-cloud-uploads}
+      UPLOAD_TMP_DIR: ${UPLOAD_TMP_DIR:-/tmp/gg-project-uploads}
       STORAGE_VOLUMES: ${STORAGE_VOLUMES:-[{"id":"disk1","label":"Disque 1","mountPath":"/data/disk1","isDefault":true,"storageType":"nas"},{"id":"disk2","label":"Disque 2","mountPath":"/data/disk2","isDefault":false,"storageType":"nas"},{"id":"local","label":"Local","mountPath":"/data","isDefault":false,"storageType":"local"}]}
       FILES_MAX_UPLOAD_BYTES: ${FILES_MAX_UPLOAD_BYTES:-104857600}
       FILES_ALLOWED_MIME_TYPES: ${FILES_ALLOWED_MIME_TYPES:-}

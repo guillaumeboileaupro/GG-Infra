@@ -71,7 +71,7 @@ services:
   front:
     build:
       context: ..
-      dockerfile: personal-cloud-infra/front.Dockerfile
+      dockerfile: GG-Infra/front.Dockerfile
     container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_front
     restart: unless-stopped
     depends_on:

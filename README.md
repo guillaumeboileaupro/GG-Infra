@@ -6,17 +6,17 @@ Infra Docker Compose pour un cloud perso avec Traefik v3, Dozzle, MongoDB, Redis
 - Docker
 - Docker Compose plugin (commande `docker compose`) ou `docker-compose` v1
 
-> Note : Le build du front utilise la dep priv `personal-cloud-shared` (git+ssh). Activez BuildKit (`export DOCKER_BUILDKIT=1`) et assurez-vous que votre agent SSH a la clef GitHub chargee (`ssh-add -l` ou `ssh-add ~/.ssh/id_rsa`) avant de lancer un `docker compose build`.
+> Note : Le build du front utilise la dep priv `GG-Shared` (git+ssh). Activez BuildKit (`export DOCKER_BUILDKIT=1`) et assurez-vous que votre agent SSH a la clef GitHub chargee (`ssh-add -l` ou `ssh-add ~/.ssh/id_rsa`) avant de lancer un `docker compose build`.
 
 ## Structure attendue des repos
 Le builder s'attend a ce que les repos soient clones au meme niveau :
 
 ```
 /work
-  /personal-cloud-infra
-  /personal-cloud-api
-  /personal-cloud-front
-  /personal-cloud-shared
+  /GG-Infra
+  /GG-API
+  /GG-Front
+  /GG-Shared
 ```
 
 ## Demarrage local (HTTP)
@@ -49,8 +49,8 @@ URLs locales :
 - http://localhost:8222 (Vaultwarden local direct)
 
 Le demarrage local via la racine du repo utilise explicitement:
-- `personal-cloud-infra/.env.local` si present
-- sinon `personal-cloud-infra/.env`
+- `GG-Infra/.env.local` si present
+- sinon `GG-Infra/.env`
 
 ## Auth basic optionnelle pour le dashboard Traefik
 Par defaut, le dashboard est accessible sans auth. Pour l'activer :
@@ -92,7 +92,7 @@ Important:
 - Si IP dynamique: utiliser un DDNS (DuckDNS ou OVH DynHost). Aucun changement de code n'est requis.
 
 ## Deploiement prod OVH (HTTPS + Let's Encrypt)
-1) Creer `personal-cloud-infra/.env.prod` avec les valeurs de production.
+1) Creer `GG-Infra/.env.prod` avec les valeurs de production.
 2) Renseigner au minimum:
 - `DOMAIN_BASE=gg-project.<tld>`
 - `ACME_EMAIL=adresse-valide@domaine`
@@ -103,7 +103,7 @@ Important:
 3) Generer un mot de passe Traefik dashboard (optionnel mais recommande):
 
 ```
-./personal-cloud-infra/scripts/gen-basic-auth.sh <user> <password>
+./GG-Infra/scripts/gen-basic-auth.sh <user> <password>
 ```
 
 4) Depuis la racine du repo:
