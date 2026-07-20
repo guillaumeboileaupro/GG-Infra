@@ -5,16 +5,16 @@ FROM node:20-alpine AS build
 WORKDIR /app
 
 # Install dependencies first to leverage layer caching
-COPY personal-cloud-front/package*.json personal-cloud-front/
+COPY GG-Front/package*.json GG-Front/
 RUN --mount=type=ssh \
-  cd personal-cloud-front && npm ci
+  cd GG-Front && npm ci
 
 # Build the Angular app
-COPY personal-cloud-front personal-cloud-front
+COPY GG-Front GG-Front
 RUN --mount=type=ssh \
-  cd personal-cloud-front && npm run build -- --configuration production
+  cd GG-Front && npm run build -- --configuration production
 
 FROM nginx:1.25-alpine
 
-COPY personal-cloud-infra/nginx/default.conf /etc/nginx/conf.d/default.conf
-COPY --from=build /app/personal-cloud-front/dist/personal-cloud-front/browser/ /usr/share/nginx/html/
+COPY GG-Infra/nginx/default.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/GG-Front/dist/GG-Front/browser/ /usr/share/nginx/html/

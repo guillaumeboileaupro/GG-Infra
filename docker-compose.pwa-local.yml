@@ -4,7 +4,7 @@ services:
       - pwa
     build:
       context: ..
-      dockerfile: personal-cloud-infra/front.pwa.Dockerfile
+      dockerfile: GG-Infra/front.pwa.Dockerfile
     container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_front_pwa
     depends_on:
       - api

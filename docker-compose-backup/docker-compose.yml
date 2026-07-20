@@ -51,7 +51,7 @@ services:
   api:
     build:
       context: ..
-      dockerfile: personal-cloud-api/Dockerfile
+      dockerfile: GG-API/Dockerfile
     container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_api
     environment:
       PORT: "3000"
@@ -90,7 +90,7 @@ services:
   worker:
     build:
       context: ..
-      dockerfile: personal-cloud-api/Dockerfile
+      dockerfile: GG-API/Dockerfile
     container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_worker
     command: ["node", "dist/worker.js"]
     environment:

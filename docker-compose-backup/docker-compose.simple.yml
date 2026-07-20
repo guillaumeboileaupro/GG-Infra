@@ -6,7 +6,7 @@ services:
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:-admin}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:-change_me}
-      MONGO_INITDB_DATABASE: ${MONGO_DB:-personal_cloud}
+      MONGO_INITDB_DATABASE: ${MONGO_DB:-gg_project}
     volumes:
       - mongo_data:/data/db
     network_mode: host
@@ -20,13 +20,13 @@ services:
   api:
     build:
       context: ..
-      dockerfile: personal-cloud-api/Dockerfile
+      dockerfile: GG-API/Dockerfile
     container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_api
     depends_on:
       - mongo
       - redis
     environment:
-      MONGO_URI: mongodb://${MONGO_INITDB_ROOT_USERNAME:-admin}:${MONGO_INITDB_ROOT_PASSWORD:-change_me}@127.0.0.1:27019/${MONGO_DB:-personal_cloud}?authSource=admin
+      MONGO_URI: mongodb://${MONGO_INITDB_ROOT_USERNAME:-admin}:${MONGO_INITDB_ROOT_PASSWORD:-change_me}@127.0.0.1:27019/${MONGO_DB:-gg_project}?authSource=admin
       PORT: ${API_PORT_INTERNAL:-3000}
       JWT_SECRET: ${JWT_SECRET:-change_me}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-3600}
