@@ -1,0 +1,57 @@
+name: Demo Compose Validation
+
+on:
+  pull_request:
+    paths:
+      - "docker-compose.yml"
+      - "docker-compose.prod.yml"
+      - "docker-compose.demo.yml"
+      - ".env.demo.example"
+      - "demo/**"
+      - "scripts/demo-*.sh"
+      - ".github/workflows/demo-compose.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-demo-compose:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check Docker Compose
+        run: docker compose version
+
+      - name: Prepare non-secret validation environment
+        run: cp .env.demo.example .env.demo
+
+      - name: Validate demo scripts
+        run: bash -n scripts/demo-up.sh scripts/demo-reset.sh
+
+      - name: Render demo Compose configuration
+        run: |
+          docker compose \
+            --env-file .env.demo \
+            -f docker-compose.yml \
+            -f docker-compose.prod.yml \
+            -f docker-compose.demo.yml \
+            config --quiet
+
+      - name: Verify demo isolation settings
+        run: |
+          docker compose \
+            --env-file .env.demo \
+            -f docker-compose.yml \
+            -f docker-compose.prod.yml \
+            -f docker-compose.demo.yml \
+            config > /tmp/demo-compose.yml
+
+          grep -q '^name: gg-project-demo$' /tmp/demo-compose.yml
+          grep -q 'https://demo.gg-project.fr' /tmp/demo-compose.yml
+          grep -q 'https://api.demo.gg-project.fr' /tmp/demo-compose.yml
+          grep -q 'FILES_MAX_UPLOAD_BYTES: "10485760"' /tmp/demo-compose.yml
+          grep -q 'VAULTWARDEN_SYNC_ENABLED: "false"' /tmp/demo-compose.yml
+          grep -q 'STORAGE_REDUNDANCY_ENABLED: "false"' /tmp/demo-compose.yml
