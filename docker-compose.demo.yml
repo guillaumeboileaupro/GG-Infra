@@ -1,0 +1,45 @@
+services:
+  traefik:
+    labels:
+      - traefik.http.routers.traefik.rule=Host(`disabled.invalid`)
+
+  api:
+    environment:
+      APP_PUBLIC_URL: https://${DOMAIN_BASE}
+      FRONTEND_BASE_URL: https://${DOMAIN_BASE}
+      API_BASE_URL: https://api.${DOMAIN_BASE}
+      BASE_URL: https://api.${DOMAIN_BASE}
+      CORS_ORIGIN: https://${DOMAIN_BASE}
+      CORS_ALLOWED_ORIGINS: https://${DOMAIN_BASE},https://api.${DOMAIN_BASE}
+      REQUIRE_ADMIN_MFA: "true"
+      ENABLE_SWAGGER_IN_PROD: "false"
+      GOOGLE_CLIENT_ID: ""
+      GOOGLE_CLIENT_SECRET: ""
+      GOOGLE_TOKEN_ENCRYPTION_SALT: ""
+      LINKEDIN_CLIENT_ID: ""
+      LINKEDIN_CLIENT_SECRET: ""
+      SMTP_HOST: ""
+      SMTP_USER: ""
+      SMTP_PASS: ""
+      WEATHER_API_KEY: ""
+      METEOFRANCE_API_KEY: ""
+      VAULTWARDEN_SYNC_ENABLED: "false"
+      VAULTWARDEN_SYNC_AUTO_PROVISION: "false"
+      STORAGE_REDUNDANCY_ENABLED: "false"
+      STORAGE_VOLUMES: '[{"id":"demo","label":"Espace de démonstration","mountPath":"/data","isDefault":true,"storageType":"local"}]'
+      FILES_MAX_UPLOAD_BYTES: "10485760"
+      FILES_ALLOWED_MIME_TYPES: image/jpeg,image/png,text/plain,application/pdf
+      PHOTO_AI_AUTO_ANALYZE_ON_SEARCH: "false"
+      RATE_LIMIT_MAX: "120"
+      RATE_LIMIT_AUTH_MAX: "20"
+      RATE_LIMIT_CONTACT_MAX: "3"
+      CONTACT_PUBLIC_EMAIL: ""
+      CONTACT_PUBLIC_PHONE: ""
+
+  worker:
+    profiles:
+      - demo-worker
+
+  front:
+    volumes:
+      - ./demo/app-config.json:/usr/share/nginx/html/assets/app-config.json:ro
