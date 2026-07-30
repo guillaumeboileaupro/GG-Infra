@@ -45,8 +45,8 @@ Les secrets JWT et session doivent être longs, différents et générés aléat
 - [ ] Configurer la redirection des ports 80 et 443 sur la box ou le routeur.
 - [ ] Configurer le pare-feu pour n'exposer que les ports nécessaires.
 - [ ] Cloner ou mettre à jour les dépôts `GG-Infra`, `GG-API`, `GG-Front` et `GG-Shared`.
-- [ ] Fusionner la PR `GG-Infra #4`.
-- [ ] Mettre à jour le pointeur du sous-module `GG-Infra` dans `GG-Project`.
+- [x] Fusionner la PR `GG-Infra #4`.
+- [x] Mettre à jour le pointeur du sous-module `GG-Infra` dans `GG-Project`.
 
 ## 5. Configuration du démonstrateur
 
@@ -61,7 +61,7 @@ Les secrets JWT et session doivent être longs, différents et générés aléat
 
 ## 6. Validation avant démarrage
 
-- [ ] Exécuter `docker compose config` avec les fichiers du démonstrateur.
+- [x] Exécuter `docker compose config` avec les fichiers du démonstrateur (validé sur le runner self-hosted avec des valeurs temporaires non secrètes).
 - [ ] Vérifier qu'aucune variable obligatoire n'est vide.
 - [ ] Vérifier qu'aucun service sensible n'est exposé.
 - [ ] Vérifier qu'aucun volume personnel n'est monté.
