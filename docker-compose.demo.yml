@@ -11,7 +11,7 @@ services:
       BASE_URL: https://api.${DOMAIN_BASE}
       CORS_ORIGIN: https://${DOMAIN_BASE}
       CORS_ALLOWED_ORIGINS: https://${DOMAIN_BASE},https://api.${DOMAIN_BASE}
-      REQUIRE_ADMIN_MFA: "false"
+      REQUIRE_ADMIN_MFA: "true"
       ENABLE_SWAGGER_IN_PROD: "false"
       GOOGLE_CLIENT_ID: ""
       GOOGLE_CLIENT_SECRET: ""
