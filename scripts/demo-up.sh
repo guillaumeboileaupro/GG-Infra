@@ -17,6 +17,8 @@ if [[ "${PROJECT_NAME}" != "${EXPECTED_PROJECT}" ]]; then
   exit 1
 fi
 
+ENV_FILE="${ENV_FILE}" bash "${ROOT_DIR}/scripts/demo-validate.sh"
+
 COMPOSE=(
   docker compose
   --env-file "${ENV_FILE}"
@@ -25,6 +27,5 @@ COMPOSE=(
   -f "${ROOT_DIR}/docker-compose.demo.yml"
 )
 
-"${COMPOSE[@]}" config --quiet
 "${COMPOSE[@]}" up -d --build
 "${COMPOSE[@]}" ps
