@@ -115,6 +115,8 @@ services:
       dockerfile: Dockerfile
     container_name: ${COMPOSE_PROJECT_NAME:-gg-project}_photo_ai
     restart: unless-stopped
+    environment:
+      PHOTO_AI_SERVICE_TOKEN: ${PHOTO_AI_SERVICE_TOKEN:-}
     ports:
     - ${PHOTO_AI_BIND:-127.0.0.1}:${PHOTO_AI_HOST_PORT:-8100}:8100
     healthcheck:
@@ -203,6 +205,7 @@ services:
       FILES_MAX_UPLOAD_BYTES: ${FILES_MAX_UPLOAD_BYTES:-104857600}
       FILES_ALLOWED_MIME_TYPES: ${FILES_ALLOWED_MIME_TYPES:-}
       PHOTO_AI_SERVICE_URL: ${PHOTO_AI_SERVICE_URL:-http://photo-ai:8100}
+      PHOTO_AI_SERVICE_TOKEN: ${PHOTO_AI_SERVICE_TOKEN:-}
       PHOTO_AI_TIMEOUT_MS: ${PHOTO_AI_TIMEOUT_MS:-5000}
       PHOTO_AI_AUTO_ANALYZE_ON_SEARCH: ${PHOTO_AI_AUTO_ANALYZE_ON_SEARCH:-false}
       PHOTO_AI_SEARCH_ANALYZE_LIMIT: ${PHOTO_AI_SEARCH_ANALYZE_LIMIT:-8}
