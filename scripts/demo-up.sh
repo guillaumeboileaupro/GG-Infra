@@ -27,5 +27,6 @@ COMPOSE=(
   -f "${ROOT_DIR}/docker-compose.demo.yml"
 )
 
+bash "${ROOT_DIR}/scripts/demo-resources.sh" create
 "${COMPOSE[@]}" up -d --build
 "${COMPOSE[@]}" ps

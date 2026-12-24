@@ -29,5 +29,8 @@ COMPOSE=(
 )
 
 "${COMPOSE[@]}" down --remove-orphans --volumes
+# External volumes survive `down --volumes`: remove them explicitly.
+bash "${ROOT_DIR}/scripts/demo-resources.sh" remove-volumes
+bash "${ROOT_DIR}/scripts/demo-resources.sh" create
 "${COMPOSE[@]}" up -d --build
 "${COMPOSE[@]}" ps
