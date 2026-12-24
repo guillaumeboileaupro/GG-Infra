@@ -4,6 +4,12 @@ FROM node:20-alpine AS build
 
 WORKDIR /app
 
+# GG-Front consumes the shared contracts through "gg-shared": "file:../GG-Shared",
+# whose package entry points live in dist/: build them before installing the front.
+COPY GG-Shared/package*.json GG-Shared/tsconfig*.json GG-Shared/
+COPY GG-Shared/src GG-Shared/src
+RUN cd GG-Shared && npm ci && npm run build
+
 # Install dependencies first to leverage layer caching
 COPY GG-Front/package*.json GG-Front/
 RUN --mount=type=ssh \
