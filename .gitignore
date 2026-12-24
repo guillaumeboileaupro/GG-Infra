@@ -2,3 +2,6 @@
 .env.local
 .env.prod
 .env.demo
+
+# Generated locally by scripts/gen-basic-auth.sh (see README): never versioned
+traefik/dynamic/traefik-users.htpasswd
