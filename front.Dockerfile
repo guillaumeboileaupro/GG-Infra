@@ -23,4 +23,4 @@ RUN --mount=type=ssh \
 FROM nginx:1.25-alpine
 
 COPY GG-Infra/nginx/default.conf /etc/nginx/conf.d/default.conf
-COPY --from=build /app/GG-Front/dist/GG-Front/browser/ /usr/share/nginx/html/
+COPY --from=build /app/GG-Front/dist/personal-cloud-front/browser/ /usr/share/nginx/html/
